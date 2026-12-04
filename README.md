@@ -1,0 +1,141 @@
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-dark.svg">
+  <img src="docs/images/logo-light.svg" alt="MiniWin" width="420">
+</picture>
+
+**Tiling windows for Windows 10/11, inspired by Omarchy (Hyprland).**
+Your windows split the desktop automatically: no overlap, same gaps everywhere, and all of it driven by the left hand.
+
+<a href="../../releases/latest"><b>⬇ Download MiniWin.exe</b></a> ·
+<a href="../../releases">All versions</a> ·
+<a href="#support-the-project">Support the project</a> ·
+<a href="README.pt-BR.md">Português</a>
+
+![MiniWin](docs/images/social-preview.png)
+
+</div>
+
+---
+
+## Contents
+- [Highlights](#highlights)
+- [Install](#install)
+- [Shortcuts](#shortcuts)
+- [Languages](#languages)
+- [Privacy and security](#privacy-and-security)
+- [Configuration](#configuration)
+- [Windows limitations](#windows-limitations)
+- [Build from source](#build-from-source)
+- [Documentation](#documentation)
+- [Support the project](#support-the-project)
+- [License](#license)
+
+## Highlights
+
+- **Dynamic tiling.** Each new window splits the focused one along its longer side, just like Hyprland's `dwindle` layout. Three windows default to one half plus two quarters.
+- **Four layouts per workspace.** Dwindle, scrolling, master and floating. `Win + X` cycles through them, and each workspace remembers its own.
+- **Fixed layout.** Slots keep their size no matter which app is in them. Switching windows only swaps the two windows involved.
+- **Always inside the desktop.** Tiles, floating windows, the scratchpad and the drop-down terminal always fit the work area with the outer gap.
+- **Full area (like F11).** By default MiniWin hides the Windows taskbar and uses the whole screen. `Win + Shift + F` toggles it.
+- **Workspaces 1–10 per monitor**, a scratchpad, a Quake-style drop-down terminal and window groups (tabs).
+- **Minimal gaps.** Windows sit just 2 px apart, so almost none of the screen is wasted.
+- **Gradient border that gets out of the way.** The active window gets Omarchy's `#33ccff → #00ff99` border when you switch windows, and it fades after 10 seconds (`BorderSeconds` in `config.json`, `0` = always on).
+- **Apps that refuse to shrink** (for example Chrome's profile picker) show a live thumbnail in their slot instead of covering their neighbours.
+- **Drag and drop.** Drop a window in the middle of another to swap them, or near an edge to dock it there. You can also drag the border between two windows to resize the split.
+- **Lightweight.** It's a single ~170 KB `.exe` in pure C# and Win32 with no dependencies, it needs no admin rights, and it stays in the system tray.
+
+## Install
+
+1. Download **`MiniWin.exe`** from the [latest release](../../releases/latest).
+2. Run it. There's nothing to install: it uses .NET Framework 4.8, which ships with Windows 10 and 11.
+3. Optional: in the tray menu, turn on **Start with Windows**.
+
+**Requirements:** Windows 10 or 11 (x64).
+
+- **Quitting or pausing** always brings back every window hidden on other workspaces. If the app ever closes unexpectedly, it restores them the next time it starts.
+- **Unsigned executable.** Windows SmartScreen may show "Unknown publisher" because the `.exe` isn't code-signed yet. Check the SHA-256 published with each release (`certutil -hashfile MiniWin.exe SHA256`).
+
+## Shortcuts
+
+The shortcuts are built for the left hand: thumb on the Windows key, fingers on Tab, Q W A S D, Z X C, F G T and 1–5.
+The **three-line button** in the top-left corner of the screen shows this list. Click it to open, click anywhere else to close, and drag it to move it.
+
+| Shortcut | Action |
+|---|---|
+| Win + Tab | Swap: the focused small window trades places with the big one (Shift reverses) |
+| Win + W A S D | Focus the window above / left / below / right |
+| Win + Shift + W A S D | Move the window in that direction |
+| Win + Ctrl + W A S D | Resize (A/D width, W/S height) |
+| Win + Q | Close window |
+| Win + F | Full screen |
+| Win + Shift + F | Full area on/off (like F11) |
+| Win + T | Float / tile the window |
+| Win + Z | Flip the split |
+| Win + X | Next layout (dwindle → scrolling → master → floating) |
+| Win + G | Group into tabs |
+| Win + 1…5 | Go to workspace |
+| Win + Shift + 1…5 | Send window to workspace |
+| Win + C | Scratchpad |
+| Win + ' | Drop-down terminal (key left of 1) |
+| Win + drag / right-drag | Move / resize with the mouse |
+
+Every shortcut can be changed in `Bindings` inside `config.json`. The full list, including the less common shortcuts, is in the [Portuguese README](README.pt-BR.md#atalhos-win--tecla-windows).
+
+## Languages
+
+English, Português (Brasil) and Español. MiniWin follows the Windows language by default. You can pick another under **Language** in the menu (right-click the three-line button or the tray icon) or with `"Language": "en" | "pt" | "es" | "auto"` in `config.json`.
+
+## Privacy and security
+
+- **No network code at all.** No telemetry, no accounts, no ads.
+- **The keyboard hook is only for shortcuts.** MiniWin uses a Windows low-level keyboard and mouse hook to recognise its shortcuts. No keystroke is recorded, saved or sent anywhere.
+- **No admin rights.** It runs with your user's permissions (`asInvoker`) and only writes to `%APPDATA%\MiniWin`.
+- **`exec` shortcuts** in `config.json` run whatever command is written there, so only add commands you trust.
+- **Small local log.** `log.txt` keeps only errors and process names (never window titles or keys) and is capped at about 1 MB.
+- **Security audit.** The project went through a pre-release security audit. See [docs/SECURITY-AUDIT-0.19.0.md](docs/SECURITY-AUDIT-0.19.0.md).
+
+## Configuration
+
+`%APPDATA%\MiniWin\config.json` is created on first run. After editing it, choose **Reload config** in the tray menu.
+Gaps, border size, colours and how long the border stays (`BorderSeconds`), master ratio, layouts, float rules (regex by process or class), language and every shortcut live there.
+
+## Windows limitations
+
+- **Win + L** and **Ctrl + Alt + Del** can't be captured by any program.
+- MiniWin's Win shortcuts replace some of Windows' own (Win + Tab, Win + D, Win + S…). Win + E, Win + R and Win + V still belong to Windows. To get the others back, pause MiniWin from the tray.
+- Windows of apps running as administrator are only managed if MiniWin also runs as administrator.
+- Windows on hidden workspaces disappear from the taskbar and Alt + Tab, just like in Hyprland.
+- There are no animations, because Windows can't animate other programs' windows smoothly.
+
+More in [docs/KNOWN-ISSUES.md](docs/KNOWN-ISSUES.md).
+
+## Build from source
+
+You'll need the .NET SDK (`winget install Microsoft.DotNet.SDK.8`). Then double-click **`build.bat`**: it builds `dist\MiniWin.exe` (targeting .NET Framework 4.8) and writes its SHA-256 to `dist\MiniWin.exe.sha256`.
+
+```powershell
+dotnet build MiniWin.csproj -c Release -o dist
+```
+
+## Documentation
+
+[Changelog](docs/CHANGELOG.md) · [Known issues](docs/KNOWN-ISSUES.md) · [Architecture](docs/ARCHITECTURE.md) · [Security audit](docs/SECURITY-AUDIT-0.19.0.md)
+
+## Support the project
+
+MiniWin is free. If it keeps your desktop tidy, a donation helps keep development going. Thank you! 💛
+
+| Coin | Network | Address |
+|---|---|---|
+| **Bitcoin (BTC)** | Bitcoin (Native SegWit) | `bc1qnkpm79xsymwn0w6gyq7hthrhd247r9pcysqs2w` |
+| **Ethereum (ETH)** | Ethereum / ERC-20 | `0xaaee7cd8a131bca4372ef14823a9dfe12f2108e3` |
+
+Send each coin only to its own address and network.
+
+By the same developer: **[CleanWinVista](https://github.com/CleanPano/CleanWinVista)**, a macOS-style dock for Windows 11 that pairs well with MiniWin, and **[CleanPano](https://github.com/CleanPano/CleanPano)**, a free PC cleaner and optimizer.
+
+## License
+
+MiniWin is open source under the [MIT License](LICENSE). It's an independent project inspired by [Omarchy](https://omarchy.org) and Hyprland, and isn't affiliated with or endorsed by them.

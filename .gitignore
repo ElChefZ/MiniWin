@@ -1,0 +1,7 @@
+bin/
+obj/
+.vs/
+*.user
+*.log
+dist/
+_to_delete/
