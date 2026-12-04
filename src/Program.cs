@@ -11,7 +11,7 @@ namespace MiniWin;
 
 public static class Program
 {
-    public const string Version = "0.21";
+    public const string Version = "0.22";
     static WindowManager wm = null!;
     static Tray tray = null!;
     static ShortcutMenu? menu;

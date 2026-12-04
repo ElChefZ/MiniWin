@@ -560,7 +560,7 @@ public sealed class WindowManager
     }
 
     /// <summary>Área onde as janelas podem ficar: a área de trabalho menos o gap externo e a borda.</summary>
-    RECT Safe(Monitor m) => m.Work.Shrink(m.Px(C.GapsOut) + m.Px(C.BorderSize));
+    RECT Safe(Monitor m) => m.Work.Shrink(m.Px(C.GapsOut)); // a borda é desenhada por dentro da janela: não reserva espaço
 
     /// <summary>Encolhe e desloca o retângulo para caber inteiro dentro de <paramref name="area"/>.</summary>
     static RECT Fit(RECT r, RECT area)
@@ -639,7 +639,7 @@ public sealed class WindowManager
     {
         var r = t.Rect.Shrink(m.Px(C.GapsIn));
         if (t.IsGroup) r = new RECT(r.Left, r.Top + m.Px(C.GroupbarHeight) + m.Px(2), r.Right, r.Bottom);
-        return r.Shrink(m.Px(C.BorderSize));
+        return r;
     }
 
     bool Fits(MWindow w, Tile t, Monitor m)
@@ -720,7 +720,7 @@ public sealed class WindowManager
         int gIn = m.Px(C.GapsIn), gOut = m.Px(C.GapsOut), bs = m.Px(C.BorderSize);
         var inner = m.Work.Shrink(gOut - gIn);
         var safe = Safe(m);
-        int pad = 2 * (gIn + bs);
+        int pad = 2 * gIn;
         foreach (var t in ws.Tiles)
         {
             var cw = t.Current;
@@ -756,7 +756,7 @@ public sealed class WindowManager
                 if (w != t.Current || !t.Visible) { Hide(w); continue; }
                 Show(w);
                 if (w.Fs != FsMode.None) { EndMini(w); Place(w, FsRect(w, t), HWND_TOP); continue; }
-                var vr = r.Shrink(bs);
+                var vr = r;
                 if (w.Pseudo && w.PseudoW > 0)
                 {
                     int pw = Math.Min(w.PseudoW, vr.Width), ph = Math.Min(w.PseudoH, vr.Height);
@@ -882,7 +882,7 @@ public sealed class WindowManager
         var m = w.Ws?.Mon ?? specialMon ?? activeMon;
         int b = Math.Max(1, m.Px(C.BorderSize));
         var r = w.Mini ? w.MiniRect : VisRect(fg);
-        border.Show(new RECT(r.Left - b, r.Top - b, r.Right + b, r.Bottom + b), b,
+        border.Show(r, b, // por dentro da janela: sem espaço entre as janelas, a borda não invade a vizinha
             Config.Color(C.ActiveBorderStart), Config.Color(C.ActiveBorderEnd), fg);
         SetActiveDwm(fg);
     }

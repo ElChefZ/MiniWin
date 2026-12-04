@@ -21,12 +21,12 @@ public sealed class BindingCfg
 /// <summary>Valores padrão espelham default/hypr/looknfeel.lua do Omarchy 4.5.</summary>
 public sealed class Config
 {
-    public const int CurrentVersion = 4;
+    public const int CurrentVersion = 5;
     /// <summary>Idioma da interface: "auto" (o do Windows), "en", "pt" ou "es".</summary>
     public string Language { get; set; } = "auto";
     public int ConfigVersion { get; set; }
-    public int GapsIn { get; set; } = 1;   // 1 px por lado = 2 px entre janelas (mínimo)
-    public int GapsOut { get; set; } = 1;
+    public int GapsIn { get; set; } = 0;   // sem espaço entre as janelas
+    public int GapsOut { get; set; } = 0;
     public int BorderSize { get; set; } = 2;
     /// <summary>Segundos que a borda da janela ativa fica visível depois de alternar (0 = sempre visível).</summary>
     public int BorderSeconds { get; set; } = 10;
@@ -105,6 +105,13 @@ public sealed class Config
                     {
                         // v4: espaço mínimo entre janelas (só troca se ainda estiver no padrão antigo 5/10)
                         if (c.GapsIn == 5 && c.GapsOut == 10) { c.GapsIn = 1; c.GapsOut = 1; }
+                        c.ConfigVersion = 4;
+                        try { File.WriteAllText(FilePath, Json.Write(c, true)); } catch { }
+                    }
+                    if (c.ConfigVersion == 4)
+                    {
+                        // v5: sem espaço entre as janelas (só troca se ainda estiver no padrão 1/1 ou 5/10)
+                        if ((c.GapsIn == 1 && c.GapsOut == 1) || (c.GapsIn == 5 && c.GapsOut == 10)) { c.GapsIn = 0; c.GapsOut = 0; }
                         c.ConfigVersion = CurrentVersion;
                         try { File.WriteAllText(FilePath, Json.Write(c, true)); } catch { }
                     }

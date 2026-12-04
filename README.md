@@ -40,7 +40,7 @@ Your windows split the desktop automatically: no overlap, same gaps everywhere, 
 - **Always inside the desktop.** Tiles, floating windows, the scratchpad and the drop-down terminal always fit the work area with the outer gap.
 - **Full area (like F11).** By default MiniWin hides the Windows taskbar and uses the whole screen. `Win + Shift + F` toggles it.
 - **Workspaces 1–10 per monitor**, a scratchpad, a Quake-style drop-down terminal and window groups (tabs).
-- **Minimal gaps.** Windows sit just 2 px apart, so almost none of the screen is wasted.
+- **No gaps.** Windows sit edge to edge, so none of the screen is wasted (`GapsIn` / `GapsOut` in `config.json` if you want space).
 - **Gradient border that gets out of the way.** The active window gets Omarchy's `#33ccff → #00ff99` border when you switch windows, and it fades after 10 seconds (`BorderSeconds` in `config.json`, `0` = always on).
 - **Apps that refuse to shrink** (for example Chrome's profile picker) show a live thumbnail in their slot instead of covering their neighbours.
 - **Drag and drop.** Drop a window in the middle of another to swap them, or near an edge to dock it there. You can also drag the border between two windows to resize the split.
@@ -48,8 +48,9 @@ Your windows split the desktop automatically: no overlap, same gaps everywhere, 
 
 ## Install
 
-1. Download **`MiniWin-Setup-0.21.0.exe`** from the [latest release](../../releases/latest).
+1. Download **`MiniWin-Setup-0.22.0.exe`** from the [latest release](../../releases/latest).
 2. Run it and pick your language. You can add a **desktop shortcut** and turn on **Start with Windows**.
+   Two optional, unticked boxes can also install my other free apps, [CleanPano](https://github.com/CleanPano/CleanPano) and [CleanWinVista](https://github.com/CleanPano/CleanWinVista): the latest installer is downloaded from their GitHub releases and opens afterwards.
 3. MiniWin opens at the end. Next time, start it from the Start menu or the desktop shortcut.
 
 **Requirements:** Windows 10 or 11 (x64). It uses .NET Framework 4.8, which ships with Windows.
@@ -119,7 +120,7 @@ More in [docs/KNOWN-ISSUES.md](docs/KNOWN-ISSUES.md).
 
 You'll need the .NET SDK (`winget install Microsoft.DotNet.SDK.8`). Then double-click **`build.bat`**: it builds `dist\MiniWin.exe` (targeting .NET Framework 4.8) and writes its SHA-256 to `dist\MiniWin.exe.sha256`.
 
-The installer is built with [NSIS](https://nsis.sourceforge.io): `makensis -DVERSION=0.21.0 installer/MiniWin.nsi` → `dist\MiniWin-Setup-0.21.0.exe`.
+The installer is built with [NSIS](https://nsis.sourceforge.io): `makensis -DVERSION=0.22.0 installer/MiniWin.nsi` → `dist\MiniWin-Setup-0.22.0.exe`.
 
 ```powershell
 dotnet build MiniWin.csproj -c Release -o dist

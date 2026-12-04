@@ -11,7 +11,7 @@ C# puro com Win32 (.NET Framework 4.8, sem dependências). Fica no ícone da ban
 
 ## Como rodar
 
-Baixe o **`MiniWin-Setup-0.21.0.exe`** na [última release](../../releases/latest) e instale (sem admin; cria atalho no Menu Iniciar e, se quiser, na área de trabalho e iniciar com o Windows). Desinstale em *Configurações → Apps*. Prefere sem instalar? Baixe o `MiniWin.exe` portátil na mesma release. Não precisa instalar nada: ele usa o .NET Framework 4.8, que já vem no Windows 10/11.
+Baixe o **`MiniWin-Setup-0.22.0.exe`** na [última release](../../releases/latest) e instale (sem admin; cria atalho no Menu Iniciar e, se quiser, na área de trabalho e iniciar com o Windows). Desinstale em *Configurações → Apps*. Prefere sem instalar? Baixe o `MiniWin.exe` portátil na mesma release. Não precisa instalar nada: ele usa o .NET Framework 4.8, que já vem no Windows 10/11.
 
 Menu da bandeja: layout, pausar, atalhos, config, iniciar com o Windows, sair.
 
@@ -28,7 +28,7 @@ Analisei `default/hypr/*.lua` e `bindings/tiling.lua` dentro da ISO `omarchy-4.5
 | Omarchy (Hyprland) | MiniWin |
 |---|---|
 | `layout = "dwindle"`, `force_split = 2`, `preserve_split = true` | Árvore binária: a janela nova divide a janela focada pelo lado maior e entra à direita/embaixo. A direção da divisão fica gravada. |
-| `gaps_in = 5`, `gaps_out = 10`, `border_size = 2`, `rounding = 0` | Espaço mínimo: 1 px (2 px entre janelas), ajustável em `GapsIn`/`GapsOut`. Borda de 2 px. Os cantos arredondados do Win11 são desligados. |
+| `gaps_in = 5`, `gaps_out = 10`, `border_size = 2`, `rounding = 0` | Sem espaço entre as janelas (ajustável em `GapsIn`/`GapsOut`). Borda de 2 px desenhada por dentro da janela. Os cantos arredondados do Win11 são desligados. |
 | Borda ativa com gradiente `33ccff → 00ff99` a 45°, inativa `595959` | Overlay com gradiente na janela ativa, só por 10 s depois de alternar janelas (`BorderSeconds`, 0 = sempre); cor nativa do DWM nas inativas (Win11). |
 | Workspaces 1–10 **por monitor** | Iguais. Workspaces fora de vista são escondidos. |
 | Layouts `dwindle`, `scrolling` (`column_width = 0.49`), `master` (`new_status = master`) e modo **floating** do workspace | Iguais; `Win+X` alterna entre eles. O layout de cada workspace é salvo. |

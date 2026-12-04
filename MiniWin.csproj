@@ -12,7 +12,7 @@
     <AssemblyName>MiniWin</AssemblyName>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>assets\MiniWin.ico</ApplicationIcon>
-    <Version>0.21.0</Version>
+    <Version>0.22.0</Version>
     <Company>ElChefZ</Company>
     <Product>MiniWin</Product>
     <Description>Gerenciador de janelas lado a lado para Windows, inspirado no Omarchy/Hyprland.</Description>

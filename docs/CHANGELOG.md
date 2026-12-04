@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.22.0 — 2026-12-04 — No gaps
+
+- **No space between windows**: windows now touch each other and the screen edges (`GapsIn` / `GapsOut` = 0). Configs still on the old 1/1 or 5/10 defaults are updated automatically; custom values are kept.
+- **The active-window border is drawn inside the window**, so it no longer needs extra space or covers the neighbouring window.
+- **Installer: optional CleanPano and CleanWinVista.** Two unticked options download the latest installer of my other free apps from their GitHub releases (HTTPS, SHA-256 checked) and open it when this one closes. Nothing is bundled, and nothing is downloaded unless you tick them.
+
 ## 0.21.0 — 2026-12-04 — Installer
 
 - **Installer** (`MiniWin-Setup-0.21.0.exe`): per-user, no admin. Start menu shortcut, optional desktop shortcut and Start with Windows, English / Português / Español, and an entry in *Settings → Apps* to uninstall.

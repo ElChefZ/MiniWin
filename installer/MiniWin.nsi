@@ -56,8 +56,32 @@ LangString S_KEEP ${LANG_ENGLISH} "Also delete your MiniWin settings (config.jso
 LangString S_KEEP ${LANG_PORTUGUESEBR} "Apagar também suas configurações do MiniWin (config.json, layouts)?"
 LangString S_KEEP ${LANG_SPANISH} "¿Borrar también tu configuración de MiniWin (config.json, diseños)?"
 
+LangString S_CP ${LANG_ENGLISH} "Also install CleanPano: PC cleaner (GitHub download)"
+LangString S_CP ${LANG_PORTUGUESEBR} "Instalar também o CleanPano: limpador de PC (baixa do GitHub)"
+LangString S_CP ${LANG_SPANISH} "Instalar también CleanPano: limpiador de PC (descarga de GitHub)"
+LangString S_CWV ${LANG_ENGLISH} "Also install CleanWinVista: dock for Windows 11 (GitHub download)"
+LangString S_CWV ${LANG_PORTUGUESEBR} "Instalar também o CleanWinVista: dock para Windows 11 (baixa do GitHub)"
+LangString S_CWV ${LANG_SPANISH} "Instalar también CleanWinVista: dock para Windows 11 (descarga de GitHub)"
+LangString SibDl ${LANG_ENGLISH} "Downloading from GitHub:"
+LangString SibDl ${LANG_PORTUGUESEBR} "Baixando do GitHub:"
+LangString SibDl ${LANG_SPANISH} "Descargando de GitHub:"
+LangString SibFail ${LANG_ENGLISH} "Could not download"
+LangString SibFail ${LANG_PORTUGUESEBR} "Não foi possível baixar o"
+LangString SibFail ${LANG_SPANISH} "No se pudo descargar"
+
+; outros apps do mesmo autor (CleanPano, CleanWinVista): ver siblings.nsh
+!define SIB_SELF "MiniWin"
+!include "siblings.nsh"
+
 Function .onInit
   !insertmacro MUI_LANGDLL_DISPLAY
+  Call SibInit
+FunctionEnd
+
+; abrem depois que este assistente fecha, um de cada vez
+Function .onGUIEnd
+  !insertmacro SIB_RUN $SibRun1
+  !insertmacro SIB_RUN $SibRun2
 FunctionEnd
 
 ; fecha o MiniWin aberto do jeito certo (devolve as janelas e a barra de tarefas)
@@ -95,6 +119,27 @@ SectionEnd
 Section /o "$(S_AUTO)" SecAuto
   WriteRegStr HKCU "${RUN_KEY}" "${APP}" '"$INSTDIR\${EXE}"'
 SectionEnd
+
+; opcionais e desmarcados: baixam a última versão do GitHub só se o usuário marcar
+Section /o "$(S_CP)" SecCP
+  !insertmacro SIB_DOWNLOAD "CleanPano" "CleanPano/CleanPano" "CleanPano-Setup" $SibRun1
+SectionEnd
+
+Section /o "$(S_CWV)" SecCWV
+  !insertmacro SIB_DOWNLOAD "CleanWinVista" "CleanPano/CleanWinVista" "CleanWinVista-Setup" $SibRun2
+SectionEnd
+
+; aparecem sempre (se o app já estiver instalado, serve para atualizar); CleanPano pede Windows 64 bits e o CleanWinVista, Windows 11 64 bits
+Function SibInit
+  StrCpy $SibRun1 ""
+  StrCpy $SibRun2 ""
+  ${IfNot} ${RunningX64}
+    !insertmacro SIB_HIDE ${SecCP}
+    !insertmacro SIB_HIDE ${SecCWV}
+  ${ElseIfNot} ${AtLeastBuild} 22000
+    !insertmacro SIB_HIDE ${SecCWV}
+  ${EndIf}
+FunctionEnd
 
 Section "Uninstall"
   !insertmacro CloseMiniWin
