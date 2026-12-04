@@ -11,7 +11,7 @@ C# puro com Win32 (.NET Framework 4.8, sem dependências). Fica no ícone da ban
 
 ## Como rodar
 
-Baixe o `MiniWin.exe` na [última release](../../releases/latest) e abra. Não precisa instalar nada: ele usa o .NET Framework 4.8, que já vem no Windows 10/11.
+Baixe o **`MiniWin-Setup-0.21.0.exe`** na [última release](../../releases/latest) e instale (sem admin; cria atalho no Menu Iniciar e, se quiser, na área de trabalho e iniciar com o Windows). Desinstale em *Configurações → Apps*. Prefere sem instalar? Baixe o `MiniWin.exe` portátil na mesma release. Não precisa instalar nada: ele usa o .NET Framework 4.8, que já vem no Windows 10/11.
 
 Menu da bandeja: layout, pausar, atalhos, config, iniciar com o Windows, sair.
 

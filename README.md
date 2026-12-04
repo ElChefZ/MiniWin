@@ -8,7 +8,7 @@
 **Tiling windows for Windows 10/11, inspired by Omarchy (Hyprland).**
 Your windows split the desktop automatically: no overlap, same gaps everywhere, and all of it driven by the left hand.
 
-<a href="../../releases/latest"><b>⬇ Download MiniWin.exe</b></a> ·
+<a href="../../releases/latest"><b>⬇ Download the installer</b></a> ·
 <a href="../../releases">All versions</a> ·
 <a href="#support-the-project">Support the project</a> ·
 <a href="README.pt-BR.md">Português</a>
@@ -48,11 +48,15 @@ Your windows split the desktop automatically: no overlap, same gaps everywhere, 
 
 ## Install
 
-1. Download **`MiniWin.exe`** from the [latest release](../../releases/latest).
-2. Run it. There's nothing to install: it uses .NET Framework 4.8, which ships with Windows 10 and 11.
-3. Optional: in the tray menu, turn on **Start with Windows**.
+1. Download **`MiniWin-Setup-0.21.0.exe`** from the [latest release](../../releases/latest).
+2. Run it and pick your language. You can add a **desktop shortcut** and turn on **Start with Windows**.
+3. MiniWin opens at the end. Next time, start it from the Start menu or the desktop shortcut.
 
-**Requirements:** Windows 10 or 11 (x64).
+**Requirements:** Windows 10 or 11 (x64). It uses .NET Framework 4.8, which ships with Windows.
+
+- **Per-user install.** Files go to `%LOCALAPPDATA%\Programs\MiniWin`. The installer needs no administrator rights.
+- **Uninstall** from *Settings → Apps → Installed apps → MiniWin*. It closes MiniWin first (your windows and the taskbar come back) and asks whether to keep your settings.
+- **Portable.** Prefer no install? Download `MiniWin.exe` from the same release and just run it.
 
 - **Quitting or pausing** always brings back every window hidden on other workspaces. If the app ever closes unexpectedly, it restores them the next time it starts.
 - **Unsigned executable.** Windows SmartScreen may show "Unknown publisher" because the `.exe` isn't code-signed yet. Check the SHA-256 published with each release (`certutil -hashfile MiniWin.exe SHA256`).
@@ -114,6 +118,8 @@ More in [docs/KNOWN-ISSUES.md](docs/KNOWN-ISSUES.md).
 ## Build from source
 
 You'll need the .NET SDK (`winget install Microsoft.DotNet.SDK.8`). Then double-click **`build.bat`**: it builds `dist\MiniWin.exe` (targeting .NET Framework 4.8) and writes its SHA-256 to `dist\MiniWin.exe.sha256`.
+
+The installer is built with [NSIS](https://nsis.sourceforge.io): `makensis -DVERSION=0.21.0 installer/MiniWin.nsi` → `dist\MiniWin-Setup-0.21.0.exe`.
 
 ```powershell
 dotnet build MiniWin.csproj -c Release -o dist

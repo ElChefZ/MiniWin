@@ -11,7 +11,7 @@ namespace MiniWin;
 
 public static class Program
 {
-    public const string Version = "0.20";
+    public const string Version = "0.21";
     static WindowManager wm = null!;
     static Tray tray = null!;
     static ShortcutMenu? menu;
@@ -32,6 +32,19 @@ public static class Program
         using var mutex = new Mutex(false, "MiniWin.SingleInstance");
         bool got;
         try { got = mutex.WaitOne(0); } catch (AbandonedMutexException) { got = true; }
+        // MiniWin.exe --exit: fecha a instância aberta do jeito certo (usado pelo desinstalador/instalador)
+        bool exitOnly = Array.Exists(args, a => a.Equals("--exit", StringComparison.OrdinalIgnoreCase));
+        if (exitOnly)
+        {
+            if (!got)
+            {
+                IntPtr run = FindWindowExW(IntPtr.Zero, IntPtr.Zero, "MiniWinMain", null);
+                if (run != IntPtr.Zero) PostThreadMessageW(GetWindowThreadProcessId(run, out _), 0x0012 /*WM_QUIT*/, IntPtr.Zero, IntPtr.Zero);
+                try { got = mutex.WaitOne(8000); } catch (AbandonedMutexException) { got = true; }
+            }
+            if (got) try { mutex.ReleaseMutex(); } catch { }
+            return 0;
+        }
         if (!got)
         {
             IntPtr old = FindWindowExW(IntPtr.Zero, IntPtr.Zero, "MiniWinMain", null);
@@ -136,6 +149,10 @@ public static class Program
                 case WM_TIMER:
                     wm.OnTimer(w.ToInt32());
                     if (w.ToInt32() == WindowManager.TimerTick && ++raiseTick % 16 == 0) menu?.Raise();
+                    return IntPtr.Zero;
+                case WM_CLOSE:
+                case 0x0016: // WM_ENDSESSION: logoff/desligar devolve a barra de tarefas e as janelas
+                    if (m == WM_CLOSE || w != IntPtr.Zero) PostQuitMessage(0);
                     return IntPtr.Zero;
                 case WM_DISPLAYCHANGE:
                     wm.OnDisplayChange();

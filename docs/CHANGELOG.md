@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.21.0 — 2026-12-04 — Installer
+
+- **Installer** (`MiniWin-Setup-0.21.0.exe`): per-user, no admin. Start menu shortcut, optional desktop shortcut and Start with Windows, English / Português / Español, and an entry in *Settings → Apps* to uninstall.
+- **Clean exit**: `MiniWin.exe --exit` closes the running MiniWin properly (windows and taskbar come back). The installer and uninstaller use it, and logging off or shutting down now does the same.
+- The portable `MiniWin.exe` is still published with each release.
+
 ## 0.20.0 — 2026-12-03 — Minimal gaps and a border that fades
 
 - **Minimal gaps**: 1 px per side (2 px between windows) instead of 5 / 10. Existing configs still on the old 5 / 10 defaults are updated automatically; custom values are kept.
