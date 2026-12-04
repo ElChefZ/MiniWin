@@ -13,7 +13,7 @@ Your windows split the desktop automatically: no overlap, same gaps everywhere, 
 <a href="#support-the-project">Support the project</a> ·
 <a href="README.pt-BR.md">Português</a>
 
-![MiniWin](docs/images/social-preview.png)
+![MiniWin on Windows 11: one big window and two smaller ones, with the three-line shortcut button in the top-left corner](docs/images/desktop.jpg)
 
 </div>
 
