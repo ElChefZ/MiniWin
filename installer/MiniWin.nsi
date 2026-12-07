@@ -1,4 +1,5 @@
-; MiniWin - instalador por usuario (sem admin). Build: makensis -DVERSION=0.21.0 installer/MiniWin.nsi
+; MiniWin - per-user installer (no admin). Build: makensis -DVERSION=0.23.0 installer/MiniWin.nsi
+; /S = silent (used by the app's one-click update): keeps the previous choices and opens MiniWin at the end
 Unicode true
 !ifndef VERSION
   !define VERSION "0.0.0"
@@ -69,7 +70,7 @@ LangString SibFail ${LANG_ENGLISH} "Could not download"
 LangString SibFail ${LANG_PORTUGUESEBR} "Não foi possível baixar o"
 LangString SibFail ${LANG_SPANISH} "No se pudo descargar"
 
-; outros apps do mesmo autor (CleanPano, CleanWinVista): ver siblings.nsh
+; other apps by the same author (CleanPano, CleanWinVista): see siblings.nsh
 !define SIB_SELF "MiniWin"
 !include "siblings.nsh"
 
@@ -78,17 +79,35 @@ Function .onInit
   Call SibInit
 FunctionEnd
 
-; abrem depois que este assistente fecha, um de cada vez
+; one-click (silent) update: opens the new version as soon as it finishes
+Function .onInstSuccess
+  ${If} ${Silent}
+    Exec '"$INSTDIR\${EXE}"'
+  ${EndIf}
+FunctionEnd
+
+; they open after this wizard closes, one at a time
 Function .onGUIEnd
   !insertmacro SIB_RUN $SibRun1
   !insertmacro SIB_RUN $SibRun2
 FunctionEnd
 
-; fecha o MiniWin aberto do jeito certo (devolve as janelas e a barra de tarefas)
+; closes the running MiniWin properly (gives back the windows and the taskbar)
+; and waits for it to really exit (up to ~10 s) before replacing the .exe — also used by the one-click update
 !macro CloseMiniWin
-  IfFileExists "$INSTDIR\${EXE}" 0 +3
+  IfFileExists "$INSTDIR\${EXE}" 0 +2
     ExecWait '"$INSTDIR\${EXE}" --exit'
-    Sleep 500
+  StrCpy $1 0
+  ${Do}
+    FindWindow $0 "MiniWinMain"
+    ${If} $0 == 0
+    ${OrIf} $1 >= 40
+      ${Break}
+    ${EndIf}
+    Sleep 250
+    IntOp $1 $1 + 1
+  ${Loop}
+  Sleep 300
 !macroend
 
 Section "!$(S_APP)" SecApp
@@ -113,6 +132,11 @@ Section "!$(S_APP)" SecApp
 SectionEnd
 
 Section "$(S_DESK)" SecDesk
+  ; in the silent update, only recreate the shortcut if it already existed
+  ${If} ${Silent}
+  ${AndIfNot} ${FileExists} "$DESKTOP\${APP}.lnk"
+    Return
+  ${EndIf}
   CreateShortcut "$DESKTOP\${APP}.lnk" "$INSTDIR\${EXE}" "" "$INSTDIR\${EXE}" 0
 SectionEnd
 
@@ -120,7 +144,7 @@ Section /o "$(S_AUTO)" SecAuto
   WriteRegStr HKCU "${RUN_KEY}" "${APP}" '"$INSTDIR\${EXE}"'
 SectionEnd
 
-; opcionais e desmarcados: baixam a última versão do GitHub só se o usuário marcar
+; optional and unticked: download the latest version from GitHub only if the user ticks them
 Section /o "$(S_CP)" SecCP
   !insertmacro SIB_DOWNLOAD "CleanPano" "CleanPano/CleanPano" "CleanPano-Setup" $SibRun1
 SectionEnd
@@ -129,7 +153,7 @@ Section /o "$(S_CWV)" SecCWV
   !insertmacro SIB_DOWNLOAD "CleanWinVista" "CleanPano/CleanWinVista" "CleanWinVista-Setup" $SibRun2
 SectionEnd
 
-; aparecem sempre (se o app já estiver instalado, serve para atualizar); CleanPano pede Windows 64 bits e o CleanWinVista, Windows 11 64 bits
+; always shown (if the app is already installed, it updates it); CleanPano needs 64-bit Windows and CleanWinVista needs 64-bit Windows 11
 Function SibInit
   StrCpy $SibRun1 ""
   StrCpy $SibRun2 ""

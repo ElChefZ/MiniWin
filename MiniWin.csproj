@@ -12,10 +12,13 @@
     <AssemblyName>MiniWin</AssemblyName>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>assets\MiniWin.ico</ApplicationIcon>
-    <Version>0.22.0</Version>
+    <Version>0.23.0</Version>
     <Company>ElChefZ</Company>
     <Product>MiniWin</Product>
-    <Description>Gerenciador de janelas lado a lado para Windows, inspirado no Omarchy/Hyprland.</Description>
+    <Deterministic>true</Deterministic>
+    <!-- the .exe does not carry the build folder path -->
+    <PathMap>$(MSBuildProjectDirectory)=MiniWin</PathMap>
+    <Description>Tiling window manager for Windows, inspired by Omarchy/Hyprland.</Description>
   </PropertyGroup>
 
   <ItemGroup>

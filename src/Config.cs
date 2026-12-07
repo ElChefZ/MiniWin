@@ -12,23 +12,23 @@ public sealed class BindingCfg
     public string Action { get; set; } = "";
     public string? Arg { get; set; }
     public string Desc { get; set; } = "";
-    /// <summary>Texto no menu de atalhos da tela. Vazio = não aparece no menu.</summary>
+    /// <summary>Text in the on-screen shortcut menu. Empty = doesn't show in the menu.</summary>
     public string? Menu { get; set; }
     public BindingCfg() { }
     public BindingCfg(string keys, string desc, string action, string? arg = null, string? menu = null) { Keys = keys; Desc = desc; Action = action; Arg = arg; Menu = menu; }
 }
 
-/// <summary>Valores padrão espelham default/hypr/looknfeel.lua do Omarchy 4.5.</summary>
+/// <summary>Defaults mirror Omarchy 4.5's default/hypr/looknfeel.lua.</summary>
 public sealed class Config
 {
-    public const int CurrentVersion = 5;
-    /// <summary>Idioma da interface: "auto" (o do Windows), "en", "pt" ou "es".</summary>
+    public const int CurrentVersion = 7;
+    /// <summary>Interface language: "auto" (Windows' own), "en", "pt" or "es".</summary>
     public string Language { get; set; } = "auto";
     public int ConfigVersion { get; set; }
-    public int GapsIn { get; set; } = 0;   // sem espaço entre as janelas
+    public int GapsIn { get; set; } = 0;   // no space between windows
     public int GapsOut { get; set; } = 0;
     public int BorderSize { get; set; } = 2;
-    /// <summary>Segundos que a borda da janela ativa fica visível depois de alternar (0 = sempre visível).</summary>
+    /// <summary>Seconds the active window border stays visible after switching (0 = always visible).</summary>
     public int BorderSeconds { get; set; } = 10;
     public string ActiveBorderStart { get; set; } = "rgba(33ccffee)";
     public string ActiveBorderEnd { get; set; } = "rgba(00ff99ee)";
@@ -41,19 +41,31 @@ public sealed class Config
     public bool WarpCursor { get; set; } = true;
     public bool FocusOnActivate { get; set; } = true;
     public bool HideSpecialOnWorkspaceChange { get; set; } = true;
-    /// <summary>Usa a tela inteira e esconde a barra de tarefas do Windows (como F11 no navegador).</summary>
+    /// <summary>Uses the whole screen and hides the Windows taskbar (like F11 in a browser).</summary>
     public bool FullArea { get; set; } = true;
-    /// <summary>false = padrão fixo: os espaços nunca mudam de tamanho por causa do app que está neles.</summary>
+    /// <summary>false = fixed pattern: slots never change size because of the app in them.</summary>
     public bool RespectMinSize { get; set; } = false;
-    /// <summary>Obsoleto: o MiniWin não esconde mais a dock; use o modo de visibilidade da própria dock.</summary>
-    public bool HideDockOnClick { get; set; } = false; // sem efeito desde a 0.17 (ver WindowManager.HideDock)
-    /// <summary>Nome do processo da dock (sem .exe).</summary>
+    /// <summary>Obsolete: MiniWin no longer hides the dock; use the dock's own visibility mode.</summary>
+    public bool HideDockOnClick { get; set; } = false; // no effect since 0.17 (see WindowManager.HideDock)
+    /// <summary>Process name of the dock (without .exe).</summary>
     public List<string> DockProcesses { get; set; } = new() { "NovaTaskbar", "CleanWinVista" };
+    /// <summary>Weather city in the panel. Empty (default) = weather off and no internet connection.</summary>
+    public string WeatherCity { get; set; } = "";
+    /// <summary>true = temperature in °F.</summary>
+    public bool WeatherFahrenheit { get; set; } = false;
+    /// <summary>Length of the panel's focus timer, in minutes.</summary>
+    public int FocusMinutes { get; set; } = 25;
     public bool ShowOsd { get; set; } = true;
     public bool ShowShortcutMenu { get; set; } = true;
     public int GroupbarHeight { get; set; } = 22;
     public int GroupbarFontSize { get; set; } = 12;
     public string GroupbarFont { get; set; } = "Consolas";
+    /// <summary>Shows the Windows tray icons (the mini apps next to the clock) in the panel.</summary>
+    public bool TrayIcons { get; set; } = true;
+    /// <summary>Once a day asks GitHub whether there's a new version (offers a one-click update; nothing happens without a click).</summary>
+    public bool CheckUpdates { get; set; } = true;
+    /// <summary>Panel look: "liquid" (default), "pearl", "frosted", "dark" or "auto" (follows Windows).</summary>
+    public string Theme { get; set; } = "liquid";
     public string QconsoleCommand { get; set; } = "wt.exe -w new";
     public double QconsoleHeight { get; set; } = 0.5;
 
@@ -68,7 +80,7 @@ public sealed class Config
         "Taskmgr", "ShellExperienceHost", "StartMenuExperienceHost", "SearchHost", "SearchApp", "LockApp",
         "TextInputHost", "PowerToys.PowerLauncher", "ScreenClippingHost", "SnippingTool",
     };
-    /// <summary>Regex aplicadas a classe, processo ou título: janelas que já nascem flutuando.</summary>
+    /// <summary>Regexes matched against class, process or title: windows that start floating.</summary>
     public List<string> FloatRules { get; set; } = new()
     {
         "^#32770$", "^OperationStatusWindow$", "^(Calculator|Calculadora)$", "Picture-in-Picture|Picture in picture",
@@ -92,7 +104,7 @@ public sealed class Config
                     if (c.Bindings == null || c.Bindings.Count == 0) c.Bindings = DefaultBindings();
                     if (c.ConfigVersion == 2)
                     {
-                        // v3: só acrescenta o atalho da área total
+                        // v3: just adds the full-area shortcut
                         if (!c.Bindings.Any(x => x.Action == "toggle_full_area"))
                         {
                             int at = c.Bindings.FindIndex(x => x.Action == "fullscreen");
@@ -103,21 +115,40 @@ public sealed class Config
                     }
                     if (c.ConfigVersion == 3)
                     {
-                        // v4: espaço mínimo entre janelas (só troca se ainda estiver no padrão antigo 5/10)
+                        // v4: minimal space between windows (only changes it if still on the old 5/10 default)
                         if (c.GapsIn == 5 && c.GapsOut == 10) { c.GapsIn = 1; c.GapsOut = 1; }
                         c.ConfigVersion = 4;
                         try { File.WriteAllText(FilePath, Json.Write(c, true)); } catch { }
                     }
                     if (c.ConfigVersion == 4)
                     {
-                        // v5: sem espaço entre as janelas (só troca se ainda estiver no padrão 1/1 ou 5/10)
+                        // v5: no space between windows (only changes it if still on the 1/1 or 5/10 default)
                         if ((c.GapsIn == 1 && c.GapsOut == 1) || (c.GapsIn == 5 && c.GapsOut == 10)) { c.GapsIn = 0; c.GapsOut = 0; }
+                        c.ConfigVersion = 5;
+                        try { File.WriteAllText(FilePath, Json.Write(c, true)); } catch { }
+                    }
+                    if (c.ConfigVersion == 5)
+                    {
+                        // v6: just adds the launcher shortcut (if the key is still free)
+                        var lb = LauncherBinding();
+                        if (!c.Bindings.Any(x => x.Action == "launcher") && !c.Bindings.Any(x => SameKeys(x.Keys, lb.Keys)))
+                        {
+                            int at = c.Bindings.FindLastIndex(x => x.Action == "promote");
+                            c.Bindings.Insert(at + 1, lb);
+                        }
+                        c.ConfigVersion = 6;
+                        try { File.WriteAllText(FilePath, Json.Write(c, true)); } catch { }
+                    }
+                    if (c.ConfigVersion == 6)
+                    {
+                        // v7: windows edge to edge, no space at all (can be increased again later)
+                        c.GapsIn = 0; c.GapsOut = 0;
                         c.ConfigVersion = CurrentVersion;
                         try { File.WriteAllText(FilePath, Json.Write(c, true)); } catch { }
                     }
                     if (c.ConfigVersion < CurrentVersion)
                     {
-                        // atalhos reorganizados para a mão esquerda: troca os antigos e guarda uma cópia
+                        // shortcuts reorganised for the left hand: replaces the old ones and keeps a copy
                         try { File.Copy(FilePath, Path.Combine(Dir, "config.antigo.json"), true); } catch { }
                         c.Bindings = DefaultBindings();
                         if (Math.Abs(c.MasterRatio - 0.55) < 0.001) c.MasterRatio = 0.5;
@@ -129,7 +160,7 @@ public sealed class Config
             }
             catch (Exception e)
             {
-                Log.Write("config inválida: " + e.Message);
+                Log.Write("invalid config: " + e.Message);
                 N.MessageBoxW(IntPtr.Zero, L.T("config.json inválido, usando padrão.") + "\n\n" + e.Message, "MiniWin", 0x30);
                 return new Config();
             }
@@ -142,6 +173,9 @@ public sealed class Config
     public void Save() { try { File.WriteAllText(FilePath, Json.Write(this, true)); } catch { } }
 
     static BindingCfg FullAreaBinding() => new("SUPER + SHIFT + F", "Liga/desliga a área total (esconde a barra de tarefas)", "toggle_full_area", null, "Área total (como F11)");
+
+    static BindingCfg LauncherBinding() => new("SUPER + SPACE", "Launcher: digite o nome do app e Enter", "launcher", null, "Abrir um app (launcher)");
+    static bool SameKeys(string a, string b) => Input.TryParse(a, out var ma, out var ka) && Input.TryParse(b, out var mb, out var kb) && ma == mb && ka == kb;
 
     [System.Web.Script.Serialization.ScriptIgnore]
     public LayoutKind DefaultLayoutKind => Model.ParseLayout(DefaultLayout) ?? LayoutKind.Dwindle;
@@ -156,8 +190,8 @@ public sealed class Config
     }
 
     /// <summary>
-    /// Atalhos pensados para usar só a mão esquerda: polegar na tecla Windows e os dedos em
-    /// Tab, Q W A S D, Z X C, F G T e 1–5. As ações são as mesmas de bindings/tiling.lua do Omarchy.
+    /// Shortcuts designed for the left hand only: thumb on the Windows key and fingers on
+    /// Tab, Q W A S D, Z X C, F G T and 1–5. The actions are the same as Omarchy's bindings/tiling.lua.
     /// </summary>
     public static List<BindingCfg> DefaultBindings()
     {
@@ -165,6 +199,7 @@ public sealed class Config
         {
             new("SUPER + TAB", "Alternar: traz a próxima janela para a área grande", "promote", null, "Trazer janela para a área grande"),
             new("SUPER + SHIFT + TAB", "Alternar no sentido contrário", "promote", "back"),
+            LauncherBinding(),
         };
         string[] keys = { "W", "A", "S", "D" }, arrows = { "UP", "LEFT", "DOWN", "RIGHT" }, dirs = { "u", "l", "d", "r" };
         string[] names = { "acima", "à esquerda", "abaixo", "à direita" };
@@ -189,7 +224,7 @@ public sealed class Config
             new("SUPER + C", "Mostrar/ocultar scratchpad", "scratchpad", null, "Gaveta (scratchpad)"),
             new("SUPER + GRAVE", "Console Quake", "qconsole", null, "Terminal suspenso"),
 
-            // ---- fora do menu: menos usados
+            // ---- not in the menu: less used
             new("SUPER + SHIFT + C", "Mover janela ao scratchpad", "move_to_scratchpad"),
             new("SUPER + SHIFT + GRAVE", "Mover janela ao console Quake", "move_to_qconsole"),
             new("SUPER + ALT + X", "Layout anterior do workspace", "cycle_layout", "back"),
@@ -235,7 +270,7 @@ public static class Log
         {
             var p = Path.Combine(Config.Dir, "log.txt");
             var fi = new FileInfo(p);
-            if (fi.Exists && fi.Length > 1024 * 1024) File.Copy(p, Path.Combine(Config.Dir, "log.old.txt"), true); // guarda só a última 1 MB
+            if (fi.Exists && fi.Length > 1024 * 1024) File.Copy(p, Path.Combine(Config.Dir, "log.old.txt"), true); // keeps only the last 1 MB
             if (fi.Exists && fi.Length > 1024 * 1024) File.Delete(p);
             File.AppendAllText(p, $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} {s}\n");
         }

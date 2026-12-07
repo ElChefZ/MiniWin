@@ -1,6 +1,6 @@
-; Outros apps do mesmo autor: opcionais, desmarcados, baixados do GitHub Releases na hora (nada embutido).
-; O .nsi que inclui este arquivo define SIB_SELF (nome deste app) e as LangStrings SibDl / SibFail.
-; Defina SIB_DEELEVATE quando o instalador roda como administrador: os outros abrem sem elevacao (via Explorer).
+; Other apps by the same author: optional, unticked, downloaded from GitHub Releases at install time (nothing bundled).
+; The .nsi that includes this file defines SIB_SELF (this app's name) and the LangStrings SibDl / SibFail.
+; Define SIB_DEELEVATE when the installer runs as administrator: the others open without elevation (through Explorer).
 !include "LogicLib.nsh"
 !include "WinVer.nsh"
 !include "x64.nsh"
@@ -8,7 +8,7 @@ ReserveFile "sibling.ps1"
 Var SibRun1
 Var SibRun2
 
-; Baixa o instalador da ultima release para %TEMP%. OUTVAR = caminho do .exe, ou "" se falhou (avisa e segue).
+; Downloads the latest release installer to %TEMP%. OUTVAR = path of the .exe, or "" if it failed (warns and carries on).
 !macro SIB_DOWNLOAD NAME REPO PREFIX OUTVAR
   InitPluginsDir
   File "/oname=$PLUGINSDIR\sibling.ps1" "sibling.ps1"
@@ -26,7 +26,7 @@ Var SibRun2
   ${EndIf}
 !macroend
 
-; Abre o instalador baixado, com a tela dele (nunca silencioso). Chamar em .onGUIEnd.
+; Opens the downloaded installer with its own screens (never silent). Call it in .onGUIEnd.
 !macro SIB_RUN VAR
   ${If} ${VAR} != ""
   ${AndIf} ${FileExists} "${VAR}"
@@ -39,7 +39,7 @@ Var SibRun2
   ${EndIf}
 !macroend
 
-; Tira a opcao da lista (ja instalado ou Windows incompativel).
+; Removes the option from the list (already installed or incompatible Windows).
 !macro SIB_HIDE SEC
   SectionSetFlags ${SEC} 0
   SectionSetText ${SEC} ""

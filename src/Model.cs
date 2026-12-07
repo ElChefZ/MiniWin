@@ -35,29 +35,30 @@ public sealed class MWindow
     public readonly IntPtr Hwnd;
     public string Class = "", Process = "";
     public Workspace? Ws;
-    public Tile? Tile;                 // null = flutuante / especial / minimizada
-    public List<MWindow>? Special;     // scratchpad ou console Quake
+    public Tile? Tile;                 // null = floating / special / minimized
+    public List<MWindow>? Special;     // scratchpad or Quake console
     public bool Floating, FloatedByMode, Popped, PopWasFloat, Pseudo, Minimized, WasFloat;
     public int PseudoW, PseudoH;
     public RECT FloatRect; public bool HasFloatRect;
     public FsMode Fs;
     public bool HiddenByUs;
-    public long LastOpTick;            // ignora eventos SHOW/HIDE causados por nós
-    public int Ml = 7, Mt = 0, Mr = 7, Mb = 7; // margens invisíveis do DWM (cache)
-    public int MaxW, MaxH;             // tamanho máximo declarado pelo app (0 = sem limite)
-    public int MinW, MinH;             // tamanho mínimo que o app aceita (área visível)
-    public bool NoMini;                // o app não deixa ser guardado fora da tela
-    public bool Mini;                  // mostrada como miniatura; a janela real está fora da tela
+    public long LastOpTick;            // ignores SHOW/HIDE events caused by us
+    public int Ml = 7, Mt = 0, Mr = 7, Mb = 7; // invisible DWM margins (cache)
+    public int MaxW, MaxH;             // maximum size declared by the app (0 = no limit)
+    public int MinW, MinH;             // minimum size the app accepts (visible area)
+    public bool NoMini;                // the app won't let itself be kept off screen
+    public bool Mini;                  // shown as a thumbnail; the real window is off screen
     public RECT MiniRect;
-    public int LearnW, LearnH;         // quantas vezes o mínimo foi aprendido na prática
-    public RECT Seen;                  // tamanho real na última conferência
-    public int Miss;                   // conferências seguidas em que ficou fora do lugar
-    public RECT Placed;                // último retângulo visível pedido
+    public int LearnW, LearnH;         // how many times the minimum was learned in practice
+    public RECT Seen;                  // real size at the last check
+    public int Miss;                   // checks in a row in which it was out of place
+    public RECT Placed;                // last visible rectangle requested
+    public long LastUse;               // when it last got focus
     public MWindow(IntPtr h) { Hwnd = h; }
     public override string ToString() => $"{Process}:{Class}";
 }
 
-/// <summary>Um "bloco" do layout: uma janela, ou um grupo (abas) de janelas.</summary>
+/// <summary>A layout "tile": one window, or a group (tabs) of windows.</summary>
 public sealed class Tile
 {
     public readonly List<MWindow> Members = new();
@@ -65,8 +66,8 @@ public sealed class Tile
     public bool IsGroup;
     public RECT Rect;
     public bool Visible = true;
-    public double ColumnWidth = -1;    // layout scrolling
-    public int MinW = 1, MinH = 1;     // mínimo do bloco (janela + borda + gap)
+    public double ColumnWidth = -1;    // scrolling layout
+    public int MinW = 1, MinH = 1;     // minimum of the tile (window + border + gap)
     public MWindow Current => Members[Compat.Clamp(Active, 0, Members.Count - 1)];
 }
 
@@ -84,7 +85,7 @@ public sealed class Workspace
     public MWindow? Focused;
     public double MasterRatio = 0.5;
     public int ScrollX;
-    public int PromoteNext;            // próxima janela pequena a entrar na área grande (Win+Tab)
+    public int PromoteNext;            // next small window to enter the big area (Win+Tab)
 
     public Workspace(Monitor m, int i, LayoutKind l) { Mon = m; Index = i; Layout = l; }
     public IEnumerable<MWindow> Tiled => Tiles.SelectMany(t => t.Members);
@@ -93,7 +94,7 @@ public sealed class Workspace
     public bool IsVisible => Mon.Current == this;
     public bool Contains(MWindow w) => w.Ws == this && !w.Minimized;
 
-    public void Touch(MWindow w) { Mru.Remove(w); Mru.Add(w); Focused = w; }
+    public void Touch(MWindow w) { Mru.Remove(w); Mru.Add(w); Focused = w; w.LastUse = Compat.Tick; }
     public MWindow? Fallback()
     {
         for (int i = Mru.Count - 1; i >= 0; i--) if (Contains(Mru[i]) && (Mru[i].Tile == null || Mru[i].Tile!.Current == Mru[i])) return Mru[i];

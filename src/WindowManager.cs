@@ -10,9 +10,9 @@ using static MiniWin.N;
 namespace MiniWin;
 
 /// <summary>
-/// Núcleo do MiniWin: rastreia janelas, mantém workspaces 1-10 por monitor (como
-/// default/hypr/monitor-workspaces.lua do Omarchy) e aplica os layouts.
-/// Workspaces fora de vista são escondidos com ShowWindow(SW_HIDE) e restaurados ao sair.
+/// MiniWin's core: tracks windows, keeps workspaces 1-10 per monitor (like Omarchy's
+/// default/hypr/monitor-workspaces.lua) and applies the layouts.
+/// Workspaces out of view are hidden with ShowWindow(SW_HIDE) and restored on exit.
 /// </summary>
 public sealed class WindowManager
 {
@@ -37,13 +37,13 @@ public sealed class WindowManager
     readonly uint ownPid = (uint)Process.GetCurrentProcess().Id;
     List<Regex> floatRules = new();
 
-    // arraste com Win + mouse
+    // drag with Win + mouse
     MWindow? dragW; bool dragResize; POINT dragStart; RECT dragRect, dragCur;
-    // arraste pela barra de título (sistema)
+    // drag by the title bar (system)
     MWindow? sysMoveW; RECT sysMoveRect;
 
     public const int TimerTick = 1, TimerOsd = 2, TimerBorder = 3;
-    // borda da janela ativa: aparece ao alternar e some depois de C.BorderSeconds
+    // active window border: shows when switching and fades after C.BorderSeconds
     IntPtr borderFor; bool borderExpired;
     static string HiddenFile => Path.Combine(Config.Dir, "hidden.json");
     static string StateFile => Path.Combine(Config.Dir, "state.json");
@@ -54,10 +54,10 @@ public sealed class WindowManager
     {
         floatRules = new();
         foreach (var r in C.FloatRules)
-            try { floatRules.Add(new Regex(r, RegexOptions.IgnoreCase | RegexOptions.Compiled)); } catch { Log.Write("regex inválida: " + r); }
+            try { floatRules.Add(new Regex(r, RegexOptions.IgnoreCase | RegexOptions.Compiled)); } catch { Log.Write("invalid regex: " + r); }
     }
 
-    // ======================================================================= início / fim
+    // ======================================================================= start / stop
     public void Start()
     {
         border = new Border();
@@ -79,7 +79,7 @@ public sealed class WindowManager
     {
         var list = new List<IntPtr>();
         EnumWindows((h, l) => { list.Add(h); return true; }, IntPtr.Zero);
-        list.Reverse(); // de baixo para cima: a janela do topo vira a mais recente
+        list.Reverse(); // bottom to top: the topmost window becomes the most recent
         foreach (var h in list) Manage(h, true);
     }
 
@@ -130,7 +130,7 @@ public sealed class WindowManager
         }
     }
 
-    // ======================================================================= área total (F11)
+    // ======================================================================= full area (F11)
     static readonly string[] TaskbarClasses = { "Shell_TrayWnd", "Shell_SecondaryTrayWnd" };
     long taskbarCheck;
 
@@ -138,10 +138,10 @@ public sealed class WindowManager
     {
         foreach (var cls in TaskbarClasses)
             for (IntPtr h = FindWindowExW(IntPtr.Zero, IntPtr.Zero, cls, null); h != IntPtr.Zero; h = FindWindowExW(IntPtr.Zero, h, cls, null))
-                if (IsWindowVisible(h) != show) ShowWindow(h, show ? SW_SHOWNA : SW_HIDE);
+                if (h != TrayHost.Hwnd && IsWindowVisible(h) != show) ShowWindow(h, show ? SW_SHOWNA : SW_HIDE); // our own tray window is never shown
     }
 
-    /// <summary>Esconde a barra de tarefas enquanto a área total está ligada e o MiniWin ativo.</summary>
+    /// <summary>Hides the taskbar while full area is on and MiniWin is active.</summary>
     void ApplyTaskbar() => ShowTaskbar(!(C.FullArea && !Paused));
 
     public void SetLanguage(string code)
@@ -165,7 +165,7 @@ public sealed class WindowManager
         Osd(C.FullArea ? "Área total: ligada" : "Área total: desligada");
     }
 
-    // ======================================================================= dock (some ao clicar numa janela)
+    // ======================================================================= dock (hides when a window is clicked)
     readonly List<IntPtr> dockHidden = new();
     RECT dockRect;
 
@@ -184,9 +184,9 @@ public sealed class WindowManager
 
     void HideDock()
     {
-        // DESLIGADO: a dock (CleanWinVista) é WinUI e perde o conteúdo quando outra aplicação a
-        // esconde com SW_HIDE (ficava só a barra, sem os itens). Esconder a dock é função dela
-        // mesma (modo Auto-ocultar / Inteligente nas configurações da dock).
+        // OFF: the dock (CleanWinVista) is WinUI and loses its content when another app
+        // hides it with SW_HIDE (only the bar was left, without the items). Hiding the dock is its own
+        // job (Auto-hide / Smart mode in the dock's settings).
         return;
 #pragma warning disable CS0162
         if (dockHidden.Count > 0) return;
@@ -213,21 +213,21 @@ public sealed class WindowManager
         hiddenDirty = true;
     }
 
-    /// <summary>Chamado a cada clique do mouse, em qualquer lugar da tela.</summary>
+    /// <summary>Called on every mouse click, anywhere on the screen.</summary>
     public void OnClick(POINT p)
     {
         if (Paused || !C.HideDockOnClick) return;
         IntPtr h = GetAncestor(WindowFromPoint(p), GA_ROOT);
         if (h == IntPtr.Zero) return;
         GetWindowThreadProcessId(h, out uint pid);
-        if (pid == ownPid || IsDock(h)) return;                     // botão Atalhos, miniatura ou a própria dock
+        if (pid == ownPid || IsDock(h)) return;                     // the shortcut button, a thumbnail or the dock itself
         string cls = ClassName(h);
-        if (cls is "Progman" or "WorkerW") { ShowDock(); return; }  // clique no desktop: a dock volta
+        if (cls is "Progman" or "WorkerW") { ShowDock(); return; }  // click on the desktop: the dock comes back
         if (cls is "Shell_TrayWnd" or "Shell_SecondaryTrayWnd") return;
         HideDock();
     }
 
-    /// <summary>Com a dock escondida, encostar o mouse na borda da tela onde ela fica traz ela de volta.</summary>
+    /// <summary>With the dock hidden, touching the screen edge where it lives brings it back.</summary>
     void DockReveal()
     {
         if (dockHidden.Count == 0 || dockRect.IsEmpty || KeyDown(0x01)) return;
@@ -259,7 +259,7 @@ public sealed class WindowManager
         Osd("Config recarregada");
     }
 
-    // ======================================================================= monitores
+    // ======================================================================= monitors
     void BuildMonitors()
     {
         var found = new List<(IntPtr h, MONITORINFOEX mi)>();
@@ -282,14 +282,14 @@ public sealed class WindowManager
                 for (int i = 0; i < 10; i++) m.Ws[i] = new Workspace(m, i, C.DefaultLayoutKind) { MasterRatio = C.MasterRatio };
             }
             m.HMon = h; m.Bounds = mi.rcMonitor;
-            m.Work = C.FullArea ? mi.rcMonitor : mi.rcWork; // área total: a tela inteira, como F11
+            m.Work = C.FullArea ? mi.rcMonitor : mi.rcWork; // full area: the whole screen, like F11
             m.Scale = GetDpiForMonitor(h, 0, out uint dx, out _) == 0 ? dx / 96.0 : 1.0;
             next.Add(m);
         }
         if (next.Count == 0) return;
         Monitors.Clear(); Monitors.AddRange(next);
 
-        // monitores desconectados: as janelas vão para o mesmo número de workspace do 1º monitor
+        // disconnected monitors: their windows go to the same workspace number on the first monitor
         foreach (var gone in old.Where(o => !next.Contains(o)))
             for (int i = 0; i < 10; i++)
                 foreach (var w in gone.Ws[i].All.Concat(gone.Ws[i].Minimized).ToList())
@@ -334,7 +334,7 @@ public sealed class WindowManager
         return RECT.XYWH(x, y, Math.Min(r.Width, to.Width), Math.Min(r.Height, to.Height));
     }
 
-    // ======================================================================= gestão de janelas
+    // ======================================================================= window management
     bool IsManageable(IntPtr h, out string cls, out string proc)
     {
         cls = ""; proc = "";
@@ -367,9 +367,9 @@ public sealed class WindowManager
     bool ShouldFloat(MWindow w)
     {
         long st = Style(w.Hwnd);
-        if ((st & WS_THICKFRAME) == 0) return true;   // sem borda de redimensionar: tamanho fixo
-        if ((st & 0x00010000L) == 0) return true;     // sem botão de maximizar: diálogo/tela de login (ex.: entrada da Steam)
-        // o próprio app diz que não cresce: tamanho máximo igual ao mínimo, ou menor que meia tela
+        if ((st & WS_THICKFRAME) == 0) return true;   // no resize border: fixed size
+        if ((st & 0x00010000L) == 0) return true;     // no maximize button: dialog/login screen (e.g. the Steam sign-in)
+        // the app itself says it doesn't grow: max size equal to min size, or smaller than half the screen
         var wk = MonitorOfWindow(w.Hwnd).Work;
         if (w.MaxW > 0 && (w.MaxW <= w.MinW + 4 || w.MaxW < wk.Width * 45 / 100)) return true;
         if (w.MaxH > 0 && (w.MaxH <= w.MinH + 4 || w.MaxH < wk.Height * 45 / 100)) return true;
@@ -405,7 +405,7 @@ public sealed class WindowManager
             w.Minimized = true; w.WasFloat = ShouldFloat(w); w.Ws = ws; ws.Minimized.Add(w);
             return w;
         }
-        // já esteve encaixada (ex.: voltou do F11 sem moldura): continua no layout
+        // it was tiled before (e.g. came back from frameless F11): stays in the layout
         bool fl = !knownTiled.Contains(h) && ShouldFloat(w);
         if (fl)
         {
@@ -440,7 +440,7 @@ public sealed class WindowManager
         UpdateBorder();
     }
 
-    /// <summary>Tira a janela de qualquer lugar (bloco, flutuantes, minimizadas, especiais).</summary>
+    /// <summary>Removes the window from wherever it is (tile, floating, minimized, special).</summary>
     Workspace? Detach(MWindow w)
     {
         var ws = w.Ws;
@@ -499,14 +499,18 @@ public sealed class WindowManager
         else if (i < t.Active || t.Active >= t.Members.Count) t.Active = Math.Max(0, t.Active - 1);
     }
 
-    // ======================================================================= decoração DWM
+    // ======================================================================= DWM decoration
     static int Colorref((byte r, byte g, byte b, byte a) c) => c.r | (c.g << 8) | (c.b << 16);
+
+    /// <summary>The 1 px line Windows 11 draws around every window. With no space between windows it becomes a
+    /// line separating them, so it goes (DWMWA_COLOR_NONE); with a gap it uses the discreet inactive border color.</summary>
+    int DwmLine => C.GapsIn <= 0 ? unchecked((int)0xFFFFFFFE) : Colorref(Config.Color(C.InactiveBorder));
 
     void ApplyDecor(MWindow w)
     {
         int corner = C.Rounding == 0 ? 1 : 0; // DWMWCP_DONOTROUND
         DwmSetWindowAttribute(w.Hwnd, DWMWA_WINDOW_CORNER_PREFERENCE, ref corner, 4);
-        int col = Colorref(Config.Color(C.InactiveBorder));
+        int col = DwmLine;
         DwmSetWindowAttribute(w.Hwnd, DWMWA_BORDER_COLOR, ref col, 4);
     }
 
@@ -522,20 +526,20 @@ public sealed class WindowManager
         if (h == lastActiveDwm) return;
         if (lastActiveDwm != IntPtr.Zero && windows.ContainsKey(lastActiveDwm))
         {
-            int ci = Colorref(Config.Color(C.InactiveBorder));
+            int ci = DwmLine;
             DwmSetWindowAttribute(lastActiveDwm, DWMWA_BORDER_COLOR, ref ci, 4);
         }
         if (h != IntPtr.Zero)
         {
-            // mesma cor discreta da inativa: a borda colorida é a nossa, desenhada por fora.
-            // (com a cor viva aqui, o Windows pintava de ciano as áreas que o app não desenhava)
-            int ca = Colorref(Config.Color(C.InactiveBorder));
+            // same discreet color as inactive: the colored border is ours, drawn separately.
+            // (with the bright color here, Windows painted cyan the areas the app didn't draw)
+            int ca = DwmLine;
             DwmSetWindowAttribute(h, DWMWA_BORDER_COLOR, ref ca, 4);
         }
         lastActiveDwm = h;
     }
 
-    // ======================================================================= posicionamento
+    // ======================================================================= placement
     static void CacheMargins(MWindow w)
     {
         if (!IsWindowVisible(w.Hwnd) || IsIconic(w.Hwnd) || IsZoomed(w.Hwnd)) return;
@@ -546,7 +550,7 @@ public sealed class WindowManager
         { w.Ml = ml; w.Mt = mt; w.Mr = mr; w.Mb = mb; }
     }
 
-    /// <summary>Pergunta ao app o menor tamanho que ele aceita (WM_GETMINMAXINFO).</summary>
+    /// <summary>Asks the app for the smallest size it accepts (WM_GETMINMAXINFO).</summary>
     void QueryMin(MWindow w)
     {
         var mm = new MINMAXINFO { ptMinTrackSize = new POINT(GetSystemMetrics(34), GetSystemMetrics(35)), ptMaxTrackSize = new POINT(32000, 32000) };
@@ -559,10 +563,10 @@ public sealed class WindowManager
         w.MaxH = xh > 0 && xh < 20000 ? xh : 0;
     }
 
-    /// <summary>Área onde as janelas podem ficar: a área de trabalho menos o gap externo e a borda.</summary>
-    RECT Safe(Monitor m) => m.Work.Shrink(m.Px(C.GapsOut)); // a borda é desenhada por dentro da janela: não reserva espaço
+    /// <summary>Area where windows may sit: the work area minus the outer gap and the border.</summary>
+    RECT Safe(Monitor m) => m.Work.Shrink(m.Px(C.GapsOut)); // the border is drawn inside the window: no space reserved
 
-    /// <summary>Encolhe e desloca o retângulo para caber inteiro dentro de <paramref name="area"/>.</summary>
+    /// <summary>Shrinks and moves the rectangle so it fits entirely inside <paramref name="area"/>.</summary>
     static RECT Fit(RECT r, RECT area)
     {
         int w = Math.Min(r.Width, area.Width), h = Math.Min(r.Height, area.Height);
@@ -570,14 +574,14 @@ public sealed class WindowManager
         return RECT.XYWH(x, y, w, h);
     }
 
-    /// <summary>Posiciona a janela para que a área VISÍVEL ocupe exatamente <paramref name="vis"/>.</summary>
+    /// <summary>Places the window so its VISIBLE area covers exactly <paramref name="vis"/>.</summary>
     void Place(MWindow w, RECT vis, IntPtr? z = null)
     {
         if (vis.IsEmpty) return;
         w.Placed = vis;
         if (IsZoomed(w.Hwnd)) ShowWindow(w.Hwnd, SW_RESTORE);
-        // As margens NÃO são medidas aqui: enquanto a janela ainda está se redimensionando
-        // (navegadores demoram a redesenhar), a medida sai errada e ela vai parar no lugar errado.
+        // The margins are NOT measured here: while the window is still resizing
+        // (browsers are slow to redraw), the measurement comes out wrong and it ends up in the wrong place.
         var target = new RECT(vis.Left - w.Ml, vis.Top - w.Mt, vis.Right + w.Mr, vis.Bottom + w.Mb);
         GetWindowRect(w.Hwnd, out var cur);
         if (z == null && cur.Same(target)) return;
@@ -585,7 +589,7 @@ public sealed class WindowManager
         SetWindowPos(w.Hwnd, z ?? IntPtr.Zero, target.Left, target.Top, target.Width, target.Height, fl);
     }
 
-    /// <summary>Repete o último posicionamento mesmo que o Windows diga que a janela já está lá.</summary>
+    /// <summary>Repeats the last placement even if Windows says the window is already there.</summary>
     void ForcePlace(MWindow w)
     {
         var vis = w.Placed;
@@ -617,7 +621,7 @@ public sealed class WindowManager
         return RECT.XYWH(area.Center.X - w / 2, area.Center.Y - h / 2, w, h);
     }
 
-    /// <summary>Mesmo cálculo de place() em workspace-modes.lua: 64% x 68% (máx 1100x760 lógicos), em cascata.</summary>
+    /// <summary>Same math as place() in workspace-modes.lua: 64% x 68% (max 1100x760 logical), cascaded.</summary>
     RECT PlaceRect(Monitor m)
     {
         double s = m.Scale;
@@ -634,7 +638,7 @@ public sealed class WindowManager
         return new RECT(m.Work.Left + g, m.Work.Top + g, m.Work.Right - g, m.Work.Top + g + (int)(m.Work.Height * C.QconsoleHeight));
     }
 
-    /// <summary>Área útil de uma janela dentro do bloco (sem gap, borda e barra de abas).</summary>
+    /// <summary>Usable area of a window inside its tile (without gap, border and tab bar).</summary>
     RECT Inner(Tile t, Monitor m)
     {
         var r = t.Rect.Shrink(m.Px(C.GapsIn));
@@ -649,14 +653,14 @@ public sealed class WindowManager
         return w.MinW <= r.Width + 2 && w.MinH <= r.Height + 2;
     }
 
-    // ======================================================================= miniaturas
+    // ======================================================================= thumbnails
     readonly Dictionary<MWindow, MiniView> minis = new();
 
     int ParkX() => Monitors.Min(m => m.Bounds.Left) - 400;
 
     /// <summary>
-    /// A janela não aceita encolher até o espaço <paramref name="vr"/>: mostra ali uma miniatura ao
-    /// vivo dela e guarda a janela real fora da tela. O layout continua igual e nada se sobrepõe.
+    /// The window won't shrink down to <paramref name="vr"/>: shows a live thumbnail of it there
+    /// and keeps the real window off screen. The layout stays the same and nothing overlaps.
     /// </summary>
     bool ShowMini(MWindow w, RECT vr, RECT safe)
     {
@@ -668,7 +672,7 @@ public sealed class WindowManager
         if (!mv.Show(vr, w.Hwnd))
         {
             mv.Destroy(); minis.Remove(w);
-            Log.Write("miniatura recusada pelo DWM: " + w.Process);
+            Log.Write("thumbnail refused by DWM: " + w.Process);
             return false;
         }
         if (!w.Mini) { w.Mini = true; hiddenDirty = true; }
@@ -684,7 +688,7 @@ public sealed class WindowManager
         if (w.Mini) { w.Mini = false; hiddenDirty = true; }
     }
 
-    /// <summary>Clique na miniatura: a janela vai para a área grande.</summary>
+    /// <summary>Click on the thumbnail: the window goes to the big area.</summary>
     void MiniClicked(MWindow w)
     {
         if (Paused || w.Ws == null || w.Tile == null) return;
@@ -692,7 +696,7 @@ public sealed class WindowManager
         Promote(w, false);
     }
 
-    /// <summary>Traz de volta para a tela uma janela que estava guardada fora dela.</summary>
+    /// <summary>Brings back on screen a window that was kept off screen.</summary>
     void EnsureOnScreen(MWindow w)
     {
         if (!IsWindow(w.Hwnd) || Monitors.Count == 0) return;
@@ -725,7 +729,7 @@ public sealed class WindowManager
         {
             var cw = t.Current;
             bool fixedSize = cw.Fs != FsMode.None || (cw.Pseudo && cw.PseudoW > 0);
-            if (!C.RespectMinSize) { t.MinW = t.MinH = 1; continue; } // padrão fixo de layout
+            if (!C.RespectMinSize) { t.MinW = t.MinH = 1; continue; } // fixed layout pattern
             t.MinW = Math.Min(inner.Width, (fixedSize ? 1 : cw.MinW) + pad);
             t.MinH = Math.Min(inner.Height, (fixedSize ? 1 : cw.MinH) + pad + (t.IsGroup ? m.Px(C.GroupbarHeight) + m.Px(2) : 0));
         }
@@ -764,7 +768,7 @@ public sealed class WindowManager
                 }
                 else if (w.MinW > vr.Width + 2 || w.MinH > vr.Height + 2)
                 {
-                    // o app não encolhe até este espaço: no padrão fixo vira miniatura
+                    // the app won't shrink to this space: in the fixed layout it becomes a thumbnail
                     if (!C.RespectMinSize && !w.NoMini && ShowMini(w, vr, safe)) continue;
                     vr = Fit(RECT.XYWH(vr.Left, vr.Top, Math.Max(vr.Width, w.MinW), Math.Max(vr.Height, w.MinH)), safe);
                 }
@@ -793,7 +797,7 @@ public sealed class WindowManager
         };
     }
 
-    // ======================================================================= foco
+    // ======================================================================= focus
     MWindow? Lookup(IntPtr h)
     {
         if (windows.TryGetValue(h, out var w)) return w;
@@ -831,7 +835,7 @@ public sealed class WindowManager
         UpdateBorder(w.Hwnd);
     }
 
-    static void ForceForeground(IntPtr h)
+    internal static void ForceForeground(IntPtr h)
     {
         if (GetForegroundWindow() == h) return;
         uint fgT = GetWindowThreadProcessId(GetForegroundWindow(), out _), me = GetCurrentThreadId();
@@ -882,12 +886,12 @@ public sealed class WindowManager
         var m = w.Ws?.Mon ?? specialMon ?? activeMon;
         int b = Math.Max(1, m.Px(C.BorderSize));
         var r = w.Mini ? w.MiniRect : VisRect(fg);
-        border.Show(r, b, // por dentro da janela: sem espaço entre as janelas, a borda não invade a vizinha
+        border.Show(r, b, // inside the window: with no space between windows, the border doesn't cover the neighbour
             Config.Color(C.ActiveBorderStart), Config.Color(C.ActiveBorderEnd), fg);
         SetActiveDwm(fg);
     }
 
-    /// <summary>Alternou de janela: mostra a borda e agenda para ela sumir.</summary>
+    /// <summary>Switched windows: shows the border and schedules it to fade.</summary>
     void StartBorderTimer(IntPtr h)
     {
         borderFor = h; borderExpired = false;
@@ -895,7 +899,7 @@ public sealed class WindowManager
         if (C.BorderSeconds > 0) SetTimer(msgWnd, (UIntPtr)TimerBorder, (uint)(C.BorderSeconds * 1000), IntPtr.Zero);
     }
 
-    /// <summary>Atalho de alternar/trocar usado: a borda reaparece mesmo que a janela em foco seja a mesma.</summary>
+    /// <summary>Switch/swap shortcut used: the border shows again even if the focused window is the same.</summary>
     void FlashBorder() { borderFor = IntPtr.Zero; UpdateBorder(); }
 
     void Osd(string text)
@@ -919,7 +923,7 @@ public sealed class WindowManager
             }
         DockReveal();
         if (hiddenDirty) { hiddenDirty = false; SaveHidden(); }
-        if (C.FullArea && !Paused && Compat.Tick - taskbarCheck > 1000) { taskbarCheck = Compat.Tick; ShowTaskbar(false); } // o Windows às vezes a mostra de novo
+        if (C.FullArea && !Paused && Compat.Tick - taskbarCheck > 1000) { taskbarCheck = Compat.Tick; ShowTaskbar(false); } // Windows sometimes shows it again
         if (verify.Count > 0 && !Paused && dragW == null && sysMoveW == null && !KeyDown(0x01))
         {
             long now = Compat.Tick;
@@ -933,8 +937,8 @@ public sealed class WindowManager
     }
 
     /// <summary>
-    /// Confere se cada janela ficou onde foi pedido. Se o app recusou encolher, guarda o tamanho
-    /// real como mínimo para o layout dar esse espaço a ela (e tirar das vizinhas).
+    /// Checks whether each window ended up where it was asked to. If the app refused to shrink, keeps the real
+    /// size as its minimum so the layout gives it that space (taking it from the neighbours).
     /// </summary>
     bool Verify(Workspace ws)
     {
@@ -945,48 +949,48 @@ public sealed class WindowManager
             var w = t.Current;
             if (w.Mini)
             {
-                // a janela real tem de estar guardada fora da tela; se o app se recusar a sair,
-                // desiste da miniatura para ele (senão apareceriam as duas)
+                // the real window has to be kept off screen; if the app refuses to leave,
+                // give up on the thumbnail for it (otherwise both would show)
                 GetWindowRect(w.Hwnd, out var pr);
                 if (pr.Right <= Monitors.Min(mm => mm.Bounds.Left) + 40) { w.Miss = 0; continue; }
                 if (++w.Miss < 3) { ForcePlace(w); verify[ws] = Compat.Tick + 400; continue; }
                 w.Miss = 0; w.NoMini = true; changed = true;
-                Log.Write("miniatura desligada (app nao saiu da tela): " + w.Process);
+                Log.Write("thumbnail off (app did not leave the screen): " + w.Process);
                 continue;
             }
             if (!t.Visible || w.HiddenByUs || w.Fs != FsMode.None || w.Placed.IsEmpty || IsIconic(w.Hwnd) || !IsWindowVisible(w.Hwnd)) continue;
             var a = VisRect(w.Hwnd);
             int mw = Math.Min(a.Width, safe.Width), mh = Math.Min(a.Height, safe.Height);
             if (a.Same(w.Placed, 2)) { w.Miss = 0; w.Seen = a; continue; }
-            // Fora do pedido. Só conclui que o app recusou o tamanho depois de vê-lo parado no mesmo
-            // tamanho em 3 conferências seguidas; um app lento ainda está se redimensionando.
+            // Not where asked. Only concludes the app refused the size after seeing it stopped at the same
+            // size in 3 checks in a row; a slow app is still resizing.
             if (!a.Same(w.Seen, 1)) { w.Seen = a; w.Miss = 1; Place(w, w.Placed); verify[ws] = Compat.Tick + 400; continue; }
-            // Parada: agora a medida das margens é confiável. Se mudou, só reposiciona.
+            // Stopped: now the margin measurement is reliable. If it changed, just reposition.
             int ol = w.Ml, ot = w.Mt, or_ = w.Mr, ob = w.Mb;
             CacheMargins(w);
             if (ol != w.Ml || ot != w.Mt || or_ != w.Mr || ob != w.Mb) { w.Miss = 1; ForcePlace(w); verify[ws] = Compat.Tick + 400; continue; }
             if (++w.Miss < 3) { ForcePlace(w); verify[ws] = Compat.Tick + 400; continue; }
-            Log.Write($"nao coube: {w.Process} [{w.Class}] pedido {w.Placed} real {a} margens {w.Ml},{w.Mt},{w.Mr},{w.Mb} min {w.MinW}x{w.MinH} max={IsZoomed(w.Hwnd)}");
+            Log.Write($"did not fit: {w.Process} [{w.Class}] requested {w.Placed} real {a} margins {w.Ml},{w.Mt},{w.Mr},{w.Mb} min {w.MinW}x{w.MinH} max={IsZoomed(w.Hwnd)}");
             w.Miss = 0;
             if (!C.RespectMinSize)
             {
                 if (a.Same(ws.Mon.Bounds, 8))
                 {
-                    // em tela cheia própria (F11) e não aceitou voltar: não é "tamanho mínimo"
-                    Log.Write("tela cheia do app nao voltou ao bloco: " + w.Process);
+                    // in its own full screen (F11) and refused to come back: not a "minimum size"
+                    Log.Write("app full screen did not return to its tile: " + w.Process);
                     continue;
                 }
-                // padrão fixo: os espaços não mudam. Guarda o menor tamanho que o app aceitou
-                // (visto parado em 3 conferências) e deixa o FixMisfits achar um espaço onde caiba.
+                // fixed pattern: the slots don't change. Keep the smallest size the app accepted
+                // (seen stopped in 3 checks) and let FixMisfits find a slot where it fits.
                 if (a.Width - w.Placed.Width >= 10 && mw > w.MinW) { w.MinW = mw; changed = true; }
                 if (a.Height - w.Placed.Height >= 10 && mh > w.MinH) { w.MinH = mh; changed = true; }
                 continue;
             }
             int bw = w.MinW, bh = w.MinH;
-            QueryMin(w); // o mínimo declarado pelo app é a fonte confiável
+            QueryMin(w); // the minimum the app declares is the reliable source
             if (w.MinW > bw || w.MinH > bh) { changed = true; continue; }
-            // sem mínimo declarado: aceita o tamanho real, no máximo 2 vezes por eixo e só se a
-            // diferença for clara (evita "crescer" por erro de poucos pixels na moldura)
+            // no declared minimum: accept the real size, at most 2x per axis and only if the
+            // difference is clear (avoids "growing" because of a few pixels of frame error)
             if (a.Width - w.Placed.Width >= 10 && mw > w.MinW && w.LearnW < 2) { w.MinW = mw; w.LearnW++; changed = true; }
             if (a.Height - w.Placed.Height >= 10 && mh > w.MinH && w.LearnH < 2) { w.MinH = mh; w.LearnH++; changed = true; }
         }
@@ -1009,8 +1013,8 @@ public sealed class WindowManager
         var old = mon.Current;
         mon.Previous = mon.Active;
         mon.Active = idx;
-        Arrange(old);           // esconde
-        Arrange(mon.Current);   // mostra
+        Arrange(old);           // hide
+        Arrange(mon.Current);   // show
         activeMon = mon;
         var f = mon.Current.Focused ?? mon.Current.Fallback();
         if (f != null) Focus(f);
@@ -1065,7 +1069,7 @@ public sealed class WindowManager
         ws.Layout = kind;
         if (kind == LayoutKind.Floating)
         {
-            // como workspace-modes.lua: só as janelas lado a lado são "reivindicadas" pelo modo
+            // like workspace-modes.lua: only tiled windows are "claimed" by the mode
             foreach (var m in ws.Tiled.Where(x => x.Fs == FsMode.None).ToList())
             {
                 RemoveFromTile(m);
@@ -1113,7 +1117,7 @@ public sealed class WindowManager
         bool fl = w.Floating && !w.FloatedByMode;
         var srcMon = w.Ws.Mon;
         var src = Detach(w);
-        if (fl) w.FloatRect = Center(w.FloatRect, tm.Work); // como pop.lua: recentraliza
+        if (fl) w.FloatRect = Center(w.FloatRect, tm.Work); // like pop.lua: re-center
         var target = tm.Current;
         Attach(w, target, target.Focused?.Tile, fl);
         if (src != null) Arrange(src);
@@ -1122,7 +1126,7 @@ public sealed class WindowManager
         Focus(w);
     }
 
-    // ======================================================================= ações de janela
+    // ======================================================================= window actions
     void ToggleFloat(MWindow? w)
     {
         if (w?.Ws == null || w.Special != null) return;
@@ -1248,9 +1252,9 @@ public sealed class WindowManager
     }
 
     /// <summary>
-    /// Alternar: se o foco está numa janela pequena, ela troca de lugar com a maior. Se o foco já
-    /// está na maior, ela troca com a pequena seguinte. Só duas janelas mudam por vez e os espaços
-    /// do layout continuam iguais.
+    /// Switch: if the focus is on a small window, it swaps places with the biggest one. If the focus is
+    /// already on the biggest, it swaps with the next small one. Only two windows change at a time and the
+    /// layout slots stay the same.
     /// </summary>
     void Promote(MWindow? w, bool back)
     {
@@ -1270,7 +1274,7 @@ public sealed class WindowManager
             Focus(cur.Current);
             return;
         }
-        // Foco já na grande: só duas janelas trocam por vez. A cada toque entra a pequena seguinte.
+        // Focus already on the big one: only two windows swap at a time. Each press brings in the next small one.
         var small = ws.Tiles.Where(t => t != big).ToList();
         int n = small.Count;
         ws.PromoteNext = ((ws.PromoteNext + (back ? -1 : 0)) % n + n) % n;
@@ -1301,7 +1305,7 @@ public sealed class WindowManager
         if (f != null) Focus(f); else SetCursorPos(m.Work.Center.X, m.Work.Center.Y);
     }
 
-    // ======================================================================= grupos (abas)
+    // ======================================================================= groups (tabs)
     void GroupToggle(MWindow? w)
     {
         if (w?.Tile == null) return;
@@ -1363,7 +1367,7 @@ public sealed class WindowManager
         Focus(t.Current, false);
     }
 
-    // ======================================================================= scratchpad / console Quake
+    // ======================================================================= scratchpad / Quake console
     void HideSpecials()
     {
         if (scratchShown) { foreach (var x in scratch) Hide(x); scratchShown = false; }
@@ -1419,7 +1423,7 @@ public sealed class WindowManager
         UpdateBorder();
     }
 
-    // ======================================================================= arrastar
+    // ======================================================================= dragging
     public bool DragBegin(POINT p, bool resize)
     {
         var w = Lookup(GetAncestor(WindowFromPoint(p), GA_ROOT));
@@ -1494,8 +1498,8 @@ public sealed class WindowManager
         var mon = MonitorAt(p);
         var tws = mon.Current;
         var hit = tws.Tiles.FirstOrDefault(t => t.Visible && t.Rect.Contains(p) && t != w.Tile);
-        // Onde soltou dentro do bloco de destino: no meio troca as duas de lugar;
-        // perto de uma borda encaixa a janela daquele lado e as outras se reajustam.
+        // Where it was dropped inside the target tile: in the middle it swaps the two;
+        // near an edge it docks the window on that side and the others readjust.
         Dir? side = null;
         if (hit != null && !hit.Rect.IsEmpty)
         {
@@ -1535,7 +1539,7 @@ public sealed class WindowManager
         Arrange(ws);
     }
 
-    // ======================================================================= eventos do sistema
+    // ======================================================================= system events
     public void OnWinEvent(uint ev, IntPtr h, int idObject, int idChild)
     {
         if (idObject != 0 || idChild != 0 || h == IntPtr.Zero) return;
@@ -1553,7 +1557,7 @@ public sealed class WindowManager
                 if (w == null) { pending.TryAdd(h, 0); break; }
                 if (w.HiddenByUs && !ours)
                 {
-                    // um app ativou uma janela que estava escondida (focus_on_activate)
+                    // an app activated a window that was hidden (focus_on_activate)
                     w.HiddenByUs = false;
                     if (w.Special != null) { var l = w.Special; if (l == qcon) qconShown = true; else scratchShown = true; specialMon = activeMon; ShowSpecial(l); }
                     else if (w.Ws != null && C.FocusOnActivate) { w.Ws.Touch(w); if (!w.Ws.IsVisible) SwitchTo(w.Ws.Mon, w.Ws.Index); else Arrange(w.Ws); }
@@ -1610,16 +1614,16 @@ public sealed class WindowManager
                 if (w == null) break;
                 if (w.Tile != null && sysMoveW != w && dragW != w && IsZoomed(h) && w.Fs == FsMode.None)
                 {
-                    // suppress_event = maximize (windows.lua): janela lado a lado não maximiza
+                    // suppress_event = maximize (windows.lua): a tiled window doesn't maximize
                     ShowWindowAsync(h, SW_RESTORE);
                     if (w.Ws != null) Arrange(w.Ws);
                 }
                 else
                 {
                     if (h == GetForegroundWindow()) UpdateBorder(h);
-                    // A janela saiu do lugar por conta própria (ex.: F11 no Explorador ou no navegador
-                    // estica a janela para a tela inteira): confere logo e devolve ao espaço dela.
-                    // O app continua no modo tela cheia dele, só que do tamanho do bloco.
+                    // The window moved by itself (e.g. F11 in Explorer or the browser
+                    // stretches it to the whole screen): check right away and put it back in its slot.
+                    // The app stays in its own full-screen mode, just at the size of the tile.
                     if (w.Tile != null && w.Ws != null && w.Ws.IsVisible && !w.Mini && !w.HiddenByUs && w.Fs == FsMode.None
                         && sysMoveW != w && dragW != w && !w.Placed.IsEmpty && !verify.ContainsKey(w.Ws)
                         && !VisRect(h).Same(w.Placed, 3))
@@ -1633,11 +1637,11 @@ public sealed class WindowManager
         }
     }
 
-    // ======================================================================= comandos
+    // ======================================================================= commands
     public void Execute(BindingCfg b)
     {
         try { Run(b); }
-        catch (Exception e) { Log.Write($"erro em {b.Action}: {e}"); }
+        catch (Exception e) { Log.Write($"error in {b.Action}: {e}"); }
     }
 
     void Run(BindingCfg b)
@@ -1698,12 +1702,31 @@ public sealed class WindowManager
             case "monitor_scaling": Exec("ms-settings:display"); break;
             case "reload": Reload(); break;
             case "pause": TogglePause(); break;
-            default: Log.Write("ação desconhecida: " + b.Action); break;
+            default: Log.Write("unknown action: " + b.Action); break;
         }
     }
 
     public void SetActiveLayout(LayoutKind k) => SetLayout(activeMon.Current, k);
     public LayoutKind ActiveLayout => activeMon.Current.Layout;
+    /// <summary>For the button panel: open windows (fixed order, by workspace), which one is focused and which are in view.</summary>
+    public List<(IntPtr hwnd, string title, int ws, bool active, bool visible)> OpenWindows()
+    {
+        var fg = FocusedWindow();
+        return windows.Values.Where(w => w.Ws != null && IsWindow(w.Hwnd))
+            .OrderBy(w => w.Ws!.Index) // fixed order: by workspace
+            .Select(w => (w.Hwnd, Title(w.Hwnd), w.Ws!.Index, w == fg, w.Ws!.IsVisible)).ToList();
+    }
+
+    /// <summary>Click on an app icon in the panel: goes to its workspace and focuses the window.</summary>
+    public void ActivateWindow(IntPtr h)
+    {
+        if (!windows.TryGetValue(h, out var w)) return;
+        if (w.Minimized || IsIconic(h)) ShowWindowAsync(h, SW_RESTORE);
+        Focus(w);
+    }
+
+    /// <summary>For the button panel: active workspace of the current monitor and which ones have windows.</summary>
+    public (int active, bool[] used) WorkspaceState() => (activeMon.Active, activeMon.Ws.Select(w => !w.IsEmpty).ToArray());
 
     public static void Exec(string? cmd)
     {
@@ -1720,7 +1743,7 @@ public sealed class WindowManager
     public void UpdateTip() => TipChanged?.Invoke($"MiniWin {Program.Version} — workspace {activeMon.Active + 1} · {Model.Name(activeMon.Current.Layout)}{(Paused ? " (" + L.T("pausado") + ")" : "")}");
     public event Action<string>? TipChanged;
 
-    // ======================================================================= persistência
+    // ======================================================================= persistence
     void SaveHidden()
     {
         try
@@ -1731,7 +1754,7 @@ public sealed class WindowManager
         catch { }
     }
 
-    /// <summary>Se o MiniWin caiu antes, mostra de novo as janelas que ele tinha escondido.</summary>
+    /// <summary>If MiniWin crashed before, shows again the windows it had hidden.</summary>
     static void RecoverHidden()
     {
         try
@@ -1743,7 +1766,7 @@ public sealed class WindowManager
                 var h = new IntPtr(v);
                 if (!IsWindow(h)) continue;
                 if (!IsWindowVisible(h)) ShowWindowAsync(h, SW_SHOWNA);
-                // janela que estava guardada fora da tela (miniatura): volta para a tela
+                // a window that was kept off screen (thumbnail): back on screen
                 GetWindowRect(h, out var r);
                 if (r.Right <= GetSystemMetrics(76) + 40) SetWindowPos(h, IntPtr.Zero, 80, 80, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
             }

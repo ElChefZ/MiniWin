@@ -53,8 +53,8 @@ internal static class N
         SWP_NOOWNERZORDER = 0x200, SWP_ASYNCWINDOWPOS = 0x4000;
     public static readonly IntPtr HWND_TOP = IntPtr.Zero, HWND_TOPMOST = new(-1), HWND_NOTOPMOST = new(-2);
 
-    public const uint WM_DESTROY = 2, WM_CLOSE = 0x10, WM_SETTINGCHANGE = 0x1A, WM_MOUSEACTIVATE = 0x21, WM_DISPLAYCHANGE = 0x7E,
-        WM_KEYDOWN = 0x100, WM_KEYUP = 0x101, WM_SYSKEYDOWN = 0x104, WM_SYSKEYUP = 0x105, WM_COMMAND = 0x111, WM_TIMER = 0x113,
+    public const uint WM_DESTROY = 2, WM_KILLFOCUS = 8, WM_CLOSE = 0x10, WM_SETTINGCHANGE = 0x1A, WM_MOUSEACTIVATE = 0x21, WM_DISPLAYCHANGE = 0x7E,
+        WM_KEYDOWN = 0x100, WM_KEYUP = 0x101, WM_SYSKEYDOWN = 0x104, WM_CHAR = 0x102, WM_SYSKEYUP = 0x105, WM_COMMAND = 0x111, WM_TIMER = 0x113,
         WM_MOUSEMOVE = 0x200, WM_LBUTTONDOWN = 0x201, WM_LBUTTONUP = 0x202, WM_RBUTTONDOWN = 0x204, WM_RBUTTONUP = 0x205,
         WM_MOUSEWHEEL = 0x20A, WM_NULL = 0, WM_APP = 0x8000;
     public const int WH_KEYBOARD_LL = 13, WH_MOUSE_LL = 14;
@@ -132,9 +132,19 @@ internal static class N
     [DllImport(U, CharSet = CharSet.Unicode)] public static extern IntPtr FindWindowExW(IntPtr parent, IntPtr after, string? cls, string? title);
     [DllImport(U)] public static extern IntPtr SetCapture(IntPtr h);
     [DllImport(U)] public static extern bool ReleaseCapture();
+    [DllImport(U)] public static extern IntPtr SetFocus(IntPtr h);
+    [DllImport(U)] public static extern bool LockWorkStation();
+    [DllImport(U)] public static extern bool MessageBeep(uint type);
+    [StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+    public struct SYSTEM_POWER_STATUS { public byte ACLineStatus, BatteryFlag, BatteryLifePercent, SystemStatusFlag; public uint BatteryLifeTime, BatteryFullLifeTime; }
+    [DllImport("kernel32.dll")] public static extern bool GetSystemPowerStatus(out SYSTEM_POWER_STATUS s);
+    [DllImport("powrprof.dll")] public static extern byte SetSuspendState(byte hibernate, byte force, byte wakeupEventsDisabled);
     [StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
     public struct MINMAXINFO { public POINT ptReserved, ptMaxSize, ptMaxPosition, ptMinTrackSize, ptMaxTrackSize; }
     [DllImport(U)] public static extern IntPtr SendMessageTimeoutW(IntPtr h, uint msg, IntPtr w, ref MINMAXINFO l, uint flags, uint ms, out IntPtr result);
+    [DllImport(U, EntryPoint = "SendMessageTimeoutW")] public static extern IntPtr SendMsgTimeout(IntPtr h, uint msg, IntPtr w, IntPtr l, uint flags, uint ms, out IntPtr result);
+    [DllImport(U, EntryPoint = "GetClassLongPtrW")] public static extern IntPtr GetClassLongPtr(IntPtr h, int index);
+    [DllImport(U)] public static extern bool DrawIconEx(IntPtr dc, int x, int y, IntPtr icon, int w, int h, uint step, IntPtr brush, uint flags);
     [DllImport(U)] public static extern int GetSystemMetrics(int i);
     [DllImport(U, CharSet = CharSet.Unicode)] public static extern ushort RegisterClassExW(ref WNDCLASSEX wc);
     [DllImport(U, CharSet = CharSet.Unicode)]
@@ -188,6 +198,8 @@ internal static class N
     [DllImport(U)] public static extern UIntPtr SetTimer(IntPtr h, UIntPtr id, uint ms, IntPtr fn);
     [DllImport(U)] public static extern bool KillTimer(IntPtr h, UIntPtr id);
     [DllImport(U, CharSet = CharSet.Unicode)] public static extern int MessageBoxW(IntPtr h, string text, string caption, uint type);
+    /// <summary>MessageBox that closes by itself after <paramref name="ms"/> (returns 32000 in that case).</summary>
+    [DllImport(U, CharSet = CharSet.Unicode)] public static extern int MessageBoxTimeoutW(IntPtr h, string text, string caption, uint type, ushort lang, uint ms);
 
     [DllImport(G)] public static extern IntPtr CreateCompatibleDC(IntPtr dc);
     [DllImport(G)] public static extern bool DeleteDC(IntPtr dc);
@@ -201,6 +213,14 @@ internal static class N
     [DllImport(G)] public static extern uint SetTextColor(IntPtr dc, uint c);
     [DllImport(G)] public static extern int SetBkMode(IntPtr dc, int mode);
     [DllImport(G)] public static extern bool GdiFlush();
+    [DllImport(G)] public static extern int IntersectClipRect(IntPtr dc, int left, int top, int right, int bottom);
+    [DllImport(G)] public static extern int SelectClipRgn(IntPtr dc, IntPtr region);
+    [DllImport(U)] public static extern bool OpenClipboard(IntPtr owner);
+    [DllImport(U)] public static extern bool CloseClipboard();
+    [DllImport(U)] public static extern IntPtr GetClipboardData(uint format);
+    [DllImport("kernel32.dll")] public static extern IntPtr GlobalLock(IntPtr mem);
+    [DllImport("kernel32.dll")] public static extern bool GlobalUnlock(IntPtr mem);
+    [DllImport(G, CharSet = CharSet.Unicode)] public static extern bool GetTextExtentPoint32W(IntPtr dc, string s, int n, out SIZE size);
 
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr GetModuleHandleW(string? name);
     [DllImport("kernel32.dll")] public static extern uint GetCurrentThreadId();

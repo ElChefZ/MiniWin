@@ -55,15 +55,15 @@ public sealed class Tray
         return id;
     }
 
-    /// <summary>Logo do MiniWin (gato CleanWinVista sobre os tiles) embutido no .exe via ApplicationIcon (recurso Win32 32512).</summary>
+    /// <summary>MiniWin's logo (the CleanWinVista cat over the tiles) embedded in the .exe through ApplicationIcon (Win32 resource 32512).</summary>
     static IntPtr LoadAppIcon()
     {
-        int cx = GetSystemMetrics(49), cy = GetSystemMetrics(50); // SM_CXSMICON / SM_CYSMICON (acompanha o DPI)
+        int cx = GetSystemMetrics(49), cy = GetSystemMetrics(50); // SM_CXSMICON / SM_CYSMICON (follows DPI)
         try { return LoadImageW(GetModuleHandleW(null), (IntPtr)32512, 1 /*IMAGE_ICON*/, cx, cy, 0); }
         catch { return IntPtr.Zero; }
     }
 
-    /// <summary>Fallback: ícone 2x2 de blocos com o gradiente ciano→verde do Omarchy.</summary>
+    /// <summary>Fallback: a 2x2 tile icon with Omarchy's cyan→green gradient.</summary>
     static unsafe IntPtr MakeIcon(int s)
     {
         var bi = new BITMAPINFO();

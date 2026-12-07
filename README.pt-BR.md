@@ -9,9 +9,11 @@ Gerenciador de janelas lado a lado (*tiling*) para Windows 10/11 que reproduz o 
 
 C# puro com Win32 (.NET Framework 4.8, sem dependências). Fica no ícone da bandeja.
 
+**Novo na 0.23:** o botão de três traços abre um painel colado nele que dispensa a barra de tarefas: workspaces, uma fileira de apps fixados (arrastar para ordenar; aberto ganha um ponto), os ícones da bandeja do relógio, todos os apps em grade por categoria (`Win + Espaço`), volume, microfone, tela, rede, Bluetooth, bateria (notebook) ou resumo do hardware (PC de mesa), timer de foco, tarefas com alarme, notas, calendário, um botão só para bloquear/suspender/reiniciar/desligar, tema escuro, claro ou automático e aviso de versão nova.
+
 ## Como rodar
 
-Baixe o **`MiniWin-Setup-0.22.0.exe`** na [última release](../../releases/latest) e instale (sem admin; cria atalho no Menu Iniciar e, se quiser, na área de trabalho e iniciar com o Windows). Desinstale em *Configurações → Apps*. Prefere sem instalar? Baixe o `MiniWin.exe` portátil na mesma release. Não precisa instalar nada: ele usa o .NET Framework 4.8, que já vem no Windows 10/11.
+Baixe o **`MiniWin-Setup-0.23.0.exe`** na [última release](../../releases/latest) e instale (sem admin; cria atalho no Menu Iniciar e, se quiser, na área de trabalho e iniciar com o Windows). Desinstale em *Configurações → Apps*. Prefere sem instalar? Baixe o `MiniWin.exe` portátil na mesma release. Não precisa instalar nada: ele usa o .NET Framework 4.8, que já vem no Windows 10/11.
 
 Menu da bandeja: layout, pausar, atalhos, config, iniciar com o Windows, sair.
 
@@ -45,6 +47,10 @@ Por padrão o MiniWin usa a tela inteira: esconde a barra de tarefas do Windows 
 
 Com a barra escondida, o menu do MiniWin (pausar, config, sair) abre com o **botão direito no botão de três traços**. A tecla Windows continua abrindo o Menu Iniciar.
 
+## Launcher (Win + Espaço)
+
+Uma caixa pequena no meio da tela para abrir apps sem a barra de tarefas nem o Menu Iniciar: digite o nome e aperte `Enter`. Mostra os mesmos apps do Menu Iniciar (programas comuns e apps da Store), põe na frente os que você mais abre e ignora acentos. `↑` / `↓` escolhem, `Esc` ou um clique fora fecham. Se nada combinar, `Enter` executa o texto como comando (igual ao `Win + R`).
+
 ## Idiomas
 
 Inglês, Português (Brasil) e Espanhol. Por padrão segue o idioma do Windows; para escolher, use **Idioma** no menu do MiniWin (botão direito no botão de três traços ou no ícone da bandeja) ou `"Language": "en" | "pt" | "es" | "auto"` no `config.json`.
@@ -68,11 +74,12 @@ O MiniWin não mexe na dock (CleanWinVista). Esconder a dock de fora quebra o co
 
 Pensados para usar só a mão esquerda: polegar na tecla Windows e os dedos em Tab, Q W A S D, Z X C, F G T e 1–5.
 
-O botão de atalhos (três traços) fica no canto extremo superior esquerdo da tela e mostra só esta lista. Clique para abrir; clique em qualquer lugar fora dela para fechar. Arraste o botão para mudar de lugar (a posição fica salva). Para escondê-lo: `"ShowShortcutMenu": false` no `config.json`.
+O botão de atalhos (três traços) fica no canto extremo superior esquerdo da tela e abre um painel: relógio e data, workspaces 1–5 (clique para trocar), uma mini central de controle com ícones no lugar dos nomes (volume e microfone em barras, que também obedecem à roda do mouse; clique no ícone para deixar mudo; brilho só em notebook; saída de áudio; volume por app; resolução e taxa de atualização; Wi-Fi / Ethernet com IP e gateway; Bluetooth; layout de teclado; uso de CPU e memória; música tocando com anterior / tocar / próxima; calendário do mês (clique no relógio); timer de foco; tarefas e notas rápidas; perfil de energia Economia / Equilibrado / Desempenho; bateria ao lado da data), ícones de bloquear, suspender, reiniciar e desligar (os dois últimos perguntam antes) e, embaixo, esta lista. Clique para abrir; clique em qualquer lugar fora dela para fechar. Arraste o botão para mudar de lugar (a posição fica salva). Para escondê-lo: `"ShowShortcutMenu": false` no `config.json`.
 
 | Atalho | Ação |
 |---|---|
 | Win + Tab | Alternar: a janela pequena focada troca com a grande; se o foco já está na grande, a pequena seguinte troca com ela (Shift inverte) |
+| Win + Espaço | Todos os apps: grade com busca; Enter abre, botão direito fixa no painel |
 | Win + W A S D | Focar a janela acima / à esquerda / abaixo / à direita |
 | Win + Shift + W A S D | Mover a janela de lugar nessa direção |
 | Win + Ctrl + W A S D | Redimensionar (A/D largura, W/S altura) |
@@ -119,8 +126,10 @@ Feito por ElChefZ. Licença [MIT](LICENSE).
 
 ## Segurança e privacidade
 
-- **Atalhos globais:** o MiniWin usa um hook de teclado/mouse do Windows só para reconhecer os atalhos configurados. Nenhuma tecla é gravada, salva ou enviada — o app não tem nenhum código de rede.
+- **Atalhos globais:** o MiniWin usa um hook de teclado/mouse do Windows só para reconhecer os atalhos configurados. Nenhuma tecla é gravada, salva ou enviada — o app usa a internet para duas coisas: uma vez por dia pergunta ao api.github.com qual é a última versão, para avisar quando houver uma nova (nada sobre você é enviado; desligue com `"CheckUpdates": false` no `config.json`); só se você clicar no ícone de atualização ele baixa o instalador da release deste repositório, confere o SHA-256 publicado pelo GitHub e instala, e o clima do painel, se você ligar: ele fica desligado até você clicar no ícone do clima; aí usa a localização do próprio Windows (ou a cidade que você digitar) e consulta o open-meteo.com (HTTPS, sem chave nem conta) a cada 30 minutos, enviando só as coordenadas arredondadas a duas casas; o log guarda só o nome do host. Para desligar, clique no ícone de novo e digite `off`. O resto do painel é local (mostra o IP e o gateway que o Windows já tem).
 - **Sem admin:** roda com as permissões do seu usuário (`asInvoker`). Arquivos ficam só em `%APPDATA%\MiniWin`.
 - **Ação `exec`:** atalhos com `"Action": "exec"` no `config.json` executam o comando que estiver escrito lá. Só edite com comandos em que você confia.
+- **Launcher:** `launcher.json` guarda só quantas vezes você abriu cada app pelo launcher, para ordenar a lista. O que você digita nunca é salvo.
+- **Wi-Fi:** a lista do painel pede ao serviço de Wi-Fi do próprio Windows para procurar, conectar e desconectar. A senha de uma rede nova vai direto para o Windows, que a guarda como sempre; o MiniWin não fica com cópia.
 - **Log:** `log.txt` guarda só erros e nomes de processos (nunca títulos de janela ou teclas) e é limitado a ~1 MB.
 - **Verificar o download:** confira o hash com `certutil -hashfile MiniWin.exe SHA256` e compare com o SHA-256 publicado na release.

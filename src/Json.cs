@@ -3,7 +3,7 @@ using System.Web.Script.Serialization;
 
 namespace MiniWin;
 
-/// <summary>JSON via .NET Framework (sem dependências externas).</summary>
+/// <summary>JSON through .NET Framework (no external dependencies).</summary>
 public static class Json
 {
     public static T? Read<T>(string text) => new JavaScriptSerializer().Deserialize<T>(text);

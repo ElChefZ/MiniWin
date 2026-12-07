@@ -6,10 +6,10 @@ using static MiniWin.N;
 namespace MiniWin;
 
 /// <summary>
-/// Miniatura ao vivo de uma janela (thumbnail do DWM). Usada quando um app não aceita encolher
-/// até o espaço dele: a janela real fica guardada fora da tela e, no espaço, aparece a imagem
-/// dela reduzida, inteira e sem cobrir nenhuma vizinha. Clicar na miniatura leva a janela para
-/// a área grande.
+/// Live thumbnail of a window (DWM thumbnail). Used when an app won't shrink down
+/// to its space: the real window is kept off screen and, in the space, a scaled-down image
+/// of it shows, whole and without covering any neighbour. Clicking the thumbnail takes the window to
+/// the big area.
 /// </summary>
 public sealed class MiniView
 {
@@ -47,8 +47,8 @@ public sealed class MiniView
                 cbSize = (uint)Marshal.SizeOf<WNDCLASSEX>(),
                 lpfnWndProc = Marshal.GetFunctionPointerForDelegate(proc),
                 hInstance = GetModuleHandleW(null),
-                hCursor = LoadCursorW(IntPtr.Zero, new IntPtr(32649)), // mãozinha
-                hbrBackground = GetStockObject(4),                     // preto
+                hCursor = LoadCursorW(IntPtr.Zero, new IntPtr(32649)), // hand cursor
+                hbrBackground = GetStockObject(4),                     // black
                 lpszClassName = Cls,
             };
             RegisterClassExW(ref wc);
@@ -63,13 +63,13 @@ public sealed class MiniView
         if (m == WM_MOUSEACTIVATE) return new IntPtr(3); // MA_NOACTIVATE
         if (m == WM_LBUTTONUP && map.TryGetValue(h, out var v))
         {
-            try { v.onClick(); } catch (Exception e) { Log.Write("miniatura: " + e); }
+            try { v.onClick(); } catch (Exception e) { Log.Write("thumbnail: " + e); }
             return IntPtr.Zero;
         }
         return DefWindowProcW(h, m, w, l);
     }
 
-    /// <summary>Mostra a miniatura de <paramref name="source"/> ocupando <paramref name="r"/>. false = o DWM recusou.</summary>
+    /// <summary>Shows the thumbnail of <paramref name="source"/> filling <paramref name="r"/>. false = DWM refused.</summary>
     public bool Show(RECT r, IntPtr source)
     {
         if (thumb != IntPtr.Zero && src != source) { DwmUnregisterThumbnail(thumb); thumb = IntPtr.Zero; }
@@ -81,7 +81,7 @@ public sealed class MiniView
         SetWindowPos(Hwnd, HWND_TOP, r.Left, r.Top, r.Width, r.Height, SWP_NOACTIVATE | SWP_SHOWWINDOW | (shown ? SWP_NOZORDER : 0));
         shown = true;
 
-        // imagem inteira, proporcional e centralizada dentro do espaço
+        // whole image, proportional and centred inside the space
         int sw = r.Width, sh = r.Height;
         if (DwmQueryThumbnailSourceSize(thumb, out var sz) == 0 && sz.cx > 0 && sz.cy > 0) { sw = sz.cx; sh = sz.cy; }
         double k = Math.Min(r.Width / (double)sw, r.Height / (double)sh);
@@ -89,7 +89,7 @@ public sealed class MiniView
         int dw = Math.Max(1, (int)(sw * k)), dh = Math.Max(1, (int)(sh * k));
         var p = new THUMBPROPS
         {
-            dwFlags = 0x1 | 0x4 | 0x8 | 0x10, // destino | opacidade | visível | área do cliente
+            dwFlags = 0x1 | 0x4 | 0x8 | 0x10, // destination | opacity | visible | client area only
             rcDestination = RECT.XYWH((r.Width - dw) / 2, (r.Height - dh) / 2, dw, dh),
             opacity = 255, fVisible = true, fSourceClientAreaOnly = false,
         };

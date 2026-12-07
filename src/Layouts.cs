@@ -4,25 +4,25 @@ using System.Linq;
 
 namespace MiniWin;
 
-/// <summary>Nó da árvore binária do layout dwindle (Hyprland).</summary>
+/// <summary>Node of the dwindle layout binary tree (Hyprland).</summary>
 public sealed class DNode
 {
     public DNode? Parent, A, B;
     public Tile? Leaf;
-    public bool Vertical;      // true = A à esquerda / B à direita
-    public bool Manual;        // direção escolhida pelo usuário (não recalcular)
+    public bool Vertical;      // true = A on the left / B on the right
+    public bool Manual;        // direction chosen by the user (do not recompute)
     public double Ratio = 0.5;
     public RECT Rect;
 }
 
 /// <summary>
-/// Os três layouts lado a lado do Omarchy: dwindle (padrão), scrolling (colunas, estilo niri)
-/// e master. A lista Tiles e a árvore dwindle ficam sempre sincronizadas, então trocar de
-/// layout não perde a ordem.
+/// Omarchy's three tiling layouts: dwindle (default), scrolling (columns, niri style)
+/// and master. The Tiles list and the dwindle tree are always kept in sync, so switching
+/// layouts keeps the order.
 /// </summary>
 public static class Layouts
 {
-    // ---------- estrutura ----------
+    // ---------- structure ----------
     public static void Insert(Workspace ws, Tile tile, Tile? after, bool atFront)
     {
         int idx = atFront ? 0 : after != null && ws.Tiles.Contains(after) ? ws.Tiles.IndexOf(after) + 1 : ws.Tiles.Count;
@@ -35,8 +35,8 @@ public static class Layouts
 
         DNode target = after != null && ws.Leaves.TryGetValue(after, out var t) ? t : LastLeaf(ws.Root);
         var r = target.Rect;
-        // dwindle: divide pelo lado maior; force_split = 2 → a nova janela vai para direita/baixo;
-        // preserve_split = true → a direção fica gravada no nó.
+        // dwindle: splits along the longer side; force_split = 2 → the new window goes right/bottom;
+        // preserve_split = true → the direction is stored in the node.
         var split = new DNode { Vertical = r.IsEmpty || r.Width >= r.Height, Rect = r };
         Replace(ws, target, split);
         split.A = target; split.B = leaf; target.Parent = split; leaf.Parent = split;
@@ -53,7 +53,7 @@ public static class Layouts
         Replace(ws, p, sib);
     }
 
-    /// <summary>Encaixa o bloco ao lado de <paramref name="target"/>, no lado indicado (soltar ao arrastar).</summary>
+    /// <summary>Docks the tile next to <paramref name="target"/>, on the given side (drop while dragging).</summary>
     public static void InsertSide(Workspace ws, Tile tile, Tile target, Dir side)
     {
         bool first = side is Dir.Left or Dir.Up;
@@ -68,18 +68,18 @@ public static class Layouts
         t.Parent = split; leaf.Parent = split;
     }
 
-    // ---------- tamanhos mínimos
+    // ---------- minimum sizes
     static int MinW(DNode n) => n.Leaf != null ? n.Leaf.MinW : n.Vertical ? MinW(n.A!) + MinW(n.B!) : Math.Max(MinW(n.A!), MinW(n.B!));
     static int MinH(DNode n) => n.Leaf != null ? n.Leaf.MinH : n.Vertical ? Math.Max(MinH(n.A!), MinH(n.B!)) : MinH(n.A!) + MinH(n.B!);
 
-    /// <summary>Tamanho da 1ª parte respeitando os mínimos; se não couber, divide proporcionalmente aos mínimos.</summary>
+    /// <summary>Size of the first part respecting the minimums; if it doesn't fit, splits in proportion to the minimums.</summary>
     static int Fit(int want, int minA, int minB, int total)
     {
         if (minA + minB <= total) return Compat.Clamp(want, minA, total - minB);
         return (int)((long)total * minA / Math.Max(1, minA + minB));
     }
 
-    /// <summary>Divide <paramref name="total"/> em partes iguais, dando mais a quem tem mínimo maior.</summary>
+    /// <summary>Splits <paramref name="total"/> into equal parts, giving more to whoever has a larger minimum.</summary>
     static int[] Distribute(int total, int[] mins)
     {
         int n = mins.Length; var size = new int[n];
@@ -132,7 +132,7 @@ public static class Layouts
         if (ws.Leaves.TryGetValue(t, out var n) && n.Parent != null) { n.Parent.Vertical = !n.Parent.Vertical; n.Parent.Manual = true; }
     }
 
-    // ---------- geometria ----------
+    // ---------- geometry ----------
     public static void Arrange(Workspace ws, RECT area, Config c)
     {
         foreach (var t in ws.Tiles) t.Visible = true;
@@ -189,8 +189,8 @@ public static class Layouts
     {
         n.Rect = r;
         if (n.Leaf != null) { n.Leaf.Rect = r; return; }
-        // Padrão: divide sempre pelo lado maior do espaço. Assim, com 3 janelas, uma fica com
-        // metade da tela e as outras duas dividem a outra metade por igual.
+        // Default: always splits along the longer side of the space. So with 3 windows one gets
+        // half the screen and the other two share the other half equally.
         if (!n.Manual) n.Vertical = r.Width >= r.Height;
         if (n.Vertical)
         {
@@ -218,7 +218,7 @@ public static class Layouts
         return Geo(t.Rect, ws.Tiles.Where(o => o != t && o.Visible).Select(o => (o, o.Rect)), d);
     }
 
-    /// <summary>Escolhe o candidato mais próximo na direção, preferindo os que se sobrepõem no eixo perpendicular.</summary>
+    /// <summary>Picks the closest candidate in the direction, preferring those that overlap on the perpendicular axis.</summary>
     public static T? Geo<T>(RECT c, IEnumerable<(T item, RECT r)> cands, Dir d) where T : class
     {
         T? best = null; long bestScore = long.MaxValue;
@@ -248,7 +248,7 @@ public static class Layouts
 
     static long Overlap(int a1, int a2, int b1, int b2) => Math.Max(0, Math.Min(a2, b2) - Math.Max(a1, b1));
 
-    /// <summary>Move a borda <paramref name="edge"/> do bloco em <paramref name="delta"/> px (positivo = direita/baixo).</summary>
+    /// <summary>Moves edge <paramref name="edge"/> of the tile by <paramref name="delta"/> px (positive = right/down).</summary>
     public static bool ResizeEdge(Workspace ws, Tile t, Dir edge, int delta, RECT area, Config c)
     {
         if (delta == 0) return true;
@@ -266,10 +266,10 @@ public static class Layouts
                     {
                         double size = horiz ? p.Rect.Width : p.Rect.Height;
                         if (size <= 0) return false;
-                        // parte da divisão real na tela (pode diferir de Ratio por causa dos mínimos)
+                        // part of the real split on screen (may differ from Ratio because of the minimums)
                         double cur = (horiz ? p.A!.Rect.Width : p.A!.Rect.Height) / size;
                         p.Ratio = Compat.Clamp(cur + delta / size, 0.1, 0.9);
-                        Freeze(ws.Root); // depois de redimensionar à mão, as direções atuais ficam fixas
+                        Freeze(ws.Root); // after a manual resize, the current directions stay fixed
                         return true;
                     }
                 }

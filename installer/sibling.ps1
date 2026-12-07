@@ -1,6 +1,6 @@
-# Baixa o instalador oficial mais recente de outro app do mesmo autor (GitHub Releases).
-# Uso: sibling.ps1 -Repo dono/repo -Prefix Nome-Setup -Dest C:\...\arquivo.exe     Saida: 0 = ok
-# So aceita link do proprio repositorio (HTTPS) e confere o SHA-256 informado pelo GitHub, quando houver.
+# Downloads the latest official installer of another app by the same author (GitHub Releases).
+# Usage: sibling.ps1 -Repo owner/repo -Prefix Name-Setup -Dest C:\...\file.exe     Exit code: 0 = ok
+# Only accepts links from the repository itself (HTTPS) and checks the SHA-256 reported by GitHub, when there is one.
 param([Parameter(Mandatory)][string]$Repo, [Parameter(Mandatory)][string]$Prefix, [Parameter(Mandatory)][string]$Dest)
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace MiniWin;
 
-/// <summary>Pequenos auxiliares que faltam no .NET Framework 4.8.</summary>
+/// <summary>Small helpers missing from .NET Framework 4.8.</summary>
 public static class Compat
 {
     public static int Clamp(int v, int lo, int hi) => v < lo ? lo : v > hi ? hi : v;

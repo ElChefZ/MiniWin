@@ -7,14 +7,16 @@ namespace MiniWin;
 
 [Flags] public enum Mods { None = 0, Win = 1, Shift = 2, Ctrl = 4, Alt = 8 }
 
-/// <summary>Atalhos globais via hooks de baixo nível (permite capturar combinações com a tecla Windows).</summary>
+/// <summary>Global shortcuts through low-level hooks (lets combinations with the Windows key be captured).</summary>
 public static class Input
 {
     public const int WheelDown = 0x10000, WheelUp = 0x10001;
-    public const uint WM_APP_CMD = WM_APP + 1, WM_APP_DRAGEND = WM_APP + 2, WM_APP_CLICK = WM_APP + 3;
-    /// <summary>Ligado enquanto a lista de atalhos está aberta: avisa de cada clique na tela.</summary>
+    public const uint WM_APP_CMD = WM_APP + 1, WM_APP_DRAGEND = WM_APP + 2, WM_APP_CLICK = WM_APP + 3, WM_APP_WHEEL = WM_APP + 4;
+    /// <summary>On while the shortcut list is open: reports every click on the screen.</summary>
     public static volatile bool WatchClicks;
-    const byte VK_MASK = 0xE8; // tecla não atribuída: impede o Menu Iniciar de abrir ao soltar Win
+    /// <summary>Area of the open panel: the mouse wheel over it adjusts the sliders (volume etc.) instead of scrolling the window behind.</summary>
+    public static RECT WheelRect;
+    const byte VK_MASK = 0xE8; // unassigned key: stops the Start menu from opening when Win is released
 
     static IntPtr kbHook, msHook, msgWnd;
     static HookProc? kbProc, msProc;
@@ -49,7 +51,7 @@ public static class Input
         bindings = c.Bindings;
         for (int i = 0; i < bindings.Count; i++)
         {
-            if (!TryParse(bindings[i].Keys, out var m, out var k)) { Log.Write("atalho inválido: " + bindings[i].Keys); continue; }
+            if (!TryParse(bindings[i].Keys, out var m, out var k)) { Log.Write("invalid shortcut: " + bindings[i].Keys); continue; }
             map[(m, k)] = i;
         }
     }
@@ -142,10 +144,20 @@ public static class Input
             var c = (MSLLHOOKSTRUCT*)lParam;
             PostMessageW(msgWnd, WM_APP_CLICK, new IntPtr(c->pt.X), new IntPtr(c->pt.Y));
         }
+        if (code >= 0 && (uint)wParam == WM_MOUSEWHEEL && WatchClicks)
+        {
+            var c = (MSLLHOOKSTRUCT*)lParam;
+            if ((c->flags & 1) == 0 && WheelRect.Contains(c->pt))
+            {
+                short delta = (short)(c->mouseData >> 16);
+                PostMessageW(msgWnd, WM_APP_WHEEL, new IntPtr(delta), new IntPtr(((long)(uint)c->pt.Y << 32) | (uint)c->pt.X));
+                return new IntPtr(1);
+            }
+        }
         if (code >= 0 && !wm.Paused)
         {
             var m = (MSLLHOOKSTRUCT*)lParam;
-            if ((m->flags & 1) == 0) // não injetado
+            if ((m->flags & 1) == 0) // not injected
             {
                 uint msg = (uint)wParam;
                 switch (msg)
