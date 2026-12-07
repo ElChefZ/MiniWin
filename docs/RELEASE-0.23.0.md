@@ -8,11 +8,11 @@ Tiling windows for Windows 10/11, inspired by Omarchy (Hyprland). This release t
 
 **[MiniWin-Setup-0.23.0.exe](../../releases/download/v0.23.0/MiniWin-Setup-0.23.0.exe)**: installer, Windows 10/11 x64. Per-user, no administrator rights needed.
 
-SHA-256: `SETUP_SHA256`
+SHA-256: `cd4afc5c0b1fa3e2ca7d014547dd17197a5be8f3577dd6e4488825b07c00587b`
 
 **[MiniWin.exe](../../releases/download/v0.23.0/MiniWin.exe)**: portable, about 360 KB, nothing to install.
 
-SHA-256: `EXE_SHA256`
+SHA-256: `c408ffd197ed03ead77bd7284c7c20bf27e4853bfefc495009bc51c34d57393c`
 
 > The files aren't code-signed yet, so Windows SmartScreen may say "Unknown publisher". Compare the SHA-256 before running them (`certutil -hashfile <file> SHA256`).
 
