@@ -15,6 +15,8 @@ Your windows split the desktop automatically: no overlap, same gaps everywhere, 
 
 ![MiniWin on Windows 11: one big window and two smaller ones, with the three-line shortcut button in the top-left corner](docs/images/desktop.jpg)
 
+<p align="center"><img src="docs/images/panel.png" alt="The MiniWin control panel: workspaces, pinned apps, date, weather, time and a row of quiet icons" width="660"></p>
+
 </div>
 
 ---
@@ -40,7 +42,7 @@ Your windows split the desktop automatically: no overlap, same gaps everywhere, 
 - **Always inside the desktop.** Tiles, floating windows, the scratchpad and the drop-down terminal always fit the work area with the outer gap.
 - **Full area (like F11).** By default MiniWin hides the Windows taskbar and uses the whole screen. `Win + Shift + F` toggles it.
 - **All apps.** `Win + Space` (or the grid button in the panel) opens every app in a grid with a search box: most used first, then grouped by category. With the taskbar hidden, you don't need the Start menu.
-- **A control panel in one button, so you can live without the taskbar.** The three-line button opens a panel attached to it: workspaces, a dock row of pinned apps (drag to reorder; open apps get a dot), the tray icons that usually sit next to the Windows clock, and one row of quiet icons for volume, microphone, display, network, Bluetooth, keyboard, battery or a short hardware summary (CPU, GPU, memory, disks), focus timer, to-dos with alarms, notes and calendar, plus one power button for Lock / Sleep / Restart / Shut down. Like Omarchy's top bar, but hidden until you want it. Dark, light or automatic theme.
+- **A control panel in one button, so you can live without the taskbar.** The three-line button opens a panel attached to it: workspaces, a dock row of pinned apps (drag to reorder; open apps get a dot), the tray icons that usually sit next to the Windows clock, and one row of quiet icons for volume, microphone, display, network, Bluetooth, keyboard, battery or a short hardware summary (CPU, GPU, memory, disks), focus timer, to-dos with alarms, notes and calendar, plus one power button for Lock / Sleep / Restart / Shut down. Like Omarchy's top bar, but hidden until you want it. Liquid, Pearl and Frosted glass themes, plus Dark and Automatic.
 - **Workspaces 1–10 per monitor**, a scratchpad, a Quake-style drop-down terminal and window groups (tabs).
 - **No gaps.** Windows sit edge to edge, so none of the screen is wasted (`GapsIn` / `GapsOut` in `config.json` if you want space).
 - **Gradient border that gets out of the way.** The active window gets Omarchy's `#33ccff → #00ff99` border when you switch windows, and it fades after 10 seconds (`BorderSeconds` in `config.json`, `0` = always on).

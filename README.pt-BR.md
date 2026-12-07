@@ -7,9 +7,11 @@
 
 Gerenciador de janelas lado a lado (*tiling*) para Windows 10/11 que reproduz o comportamento das janelas do **Omarchy 4.5** (Hyprland) — as janelas dividem a área de trabalho de forma dinâmica, sem sobreposição.
 
+<img src="docs/images/panel.png" alt="Painel do MiniWin" width="660">
+
 C# puro com Win32 (.NET Framework 4.8, sem dependências). Fica no ícone da bandeja.
 
-**Novo na 0.23:** o botão de três traços abre um painel colado nele que dispensa a barra de tarefas: workspaces, uma fileira de apps fixados (arrastar para ordenar; aberto ganha um ponto), os ícones da bandeja do relógio, todos os apps em grade por categoria (`Win + Espaço`), volume, microfone, tela, rede, Bluetooth, bateria (notebook) ou resumo do hardware (PC de mesa), timer de foco, tarefas com alarme, notas, calendário, um botão só para bloquear/suspender/reiniciar/desligar, tema escuro, claro ou automático e aviso de versão nova.
+**Novo na 0.23:** o botão de três traços abre um painel colado nele que dispensa a barra de tarefas: workspaces, uma fileira de apps fixados (arrastar para ordenar; aberto ganha um ponto), os ícones da bandeja do relógio, todos os apps em grade por categoria (`Win + Espaço`), volume, microfone, tela, rede, Bluetooth, bateria (notebook) ou resumo do hardware (PC de mesa), timer de foco, tarefas com alarme, notas, calendário, um botão só para bloquear/suspender/reiniciar/desligar, temas de vidro Liquid, Pearl e Frosted, além de Escuro e Automático e aviso de versão nova.
 
 ## Como rodar
 
