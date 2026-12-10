@@ -8,7 +8,10 @@
 **Tiling windows for Windows 10/11, inspired by Omarchy (Hyprland).**
 Your windows split the desktop automatically: no overlap, same gaps everywhere, and all of it driven by the left hand.
 
-<a href="../../releases/latest"><b>⬇ Download the installer</b></a> ·
+<a href="https://github.com/ElChefZ/MiniWin/releases/download/v0.23.0/MiniWin-Setup-0.23.0.exe"><img src="https://img.shields.io/badge/%E2%AC%87%20Download%20for%20Windows-MiniWin%200.23.0-2ea44f?style=for-the-badge&logo=windows11&logoColor=white" alt="Download MiniWin 0.23.0 for Windows" height="40"></a>
+
+<sub>Free · Windows 10 and 11 · under 1 MB · click the green button, then open the downloaded file</sub>
+
 <a href="../../releases">All versions</a> ·
 <a href="#support-the-project">Support the project</a> ·
 <a href="README.pt-BR.md">Português</a>
@@ -52,7 +55,7 @@ Your windows split the desktop automatically: no overlap, same gaps everywhere, 
 
 ## Install
 
-1. Download **`MiniWin-Setup-0.23.0.exe`** from the [latest release](../../releases/latest).
+1. Click the green **Download** button at the top of this page, or [download `MiniWin-Setup-0.23.0.exe` here](https://github.com/ElChefZ/MiniWin/releases/download/v0.23.0/MiniWin-Setup-0.23.0.exe).
 2. Run it and pick your language. You can add a **desktop shortcut** and turn on **Start with Windows**.
    Two optional, unticked boxes can also install my other free apps, [CleanPano](https://github.com/CleanPano/CleanPano) and [CleanWinVista](https://github.com/CleanPano/CleanWinVista): the latest installer is downloaded from their GitHub releases and opens afterwards.
 3. MiniWin opens at the end. Next time, start it from the Start menu or the desktop shortcut.
