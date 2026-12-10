@@ -8,7 +8,7 @@
 **Tiling windows for Windows 10/11, inspired by Omarchy (Hyprland).**
 Your windows split the desktop automatically: no overlap, same gaps everywhere, and all of it driven by the left hand.
 
-<a href="https://github.com/ElChefZ/MiniWin/releases/download/v0.23.0/MiniWin-Setup-0.23.0.exe"><img src="https://img.shields.io/badge/%E2%AC%87%20Download%20for%20Windows-MiniWin%200.23.0-2ea44f?style=for-the-badge&logo=windows11&logoColor=white" alt="Download MiniWin 0.23.0 for Windows" height="40"></a>
+<a href="https://github.com/ElChefZ/MiniWin/releases/download/v0.23.0/MiniWin-Setup-0.23.0.exe"><img src="https://img.shields.io/badge/Download%20for%20Windows-MiniWin%200.23.0-2ea44f?style=for-the-badge" alt="Download MiniWin 0.23.0 for Windows" height="40"></a>
 
 <sub>Free · Windows 10 and 11 · under 1 MB · click the green button, then open the downloaded file</sub>
 
