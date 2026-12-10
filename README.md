@@ -8,7 +8,7 @@
 **Tiling windows for Windows 10/11, inspired by Omarchy (Hyprland).**
 Your windows split the desktop automatically: no overlap, same gaps everywhere, and all of it driven by the left hand.
 
-<a href="https://github.com/ElChefZ/MiniWin/releases/download/v0.23.0/MiniWin-Setup-0.23.0.exe"><img src="https://img.shields.io/badge/Download%20for%20Windows-MiniWin%200.23.0-2ea44f?style=for-the-badge" alt="Download MiniWin 0.23.0 for Windows" height="40"></a>
+<a href="https://github.com/ElChefZ/MiniWin/releases/download/v0.24.0/MiniWin-Setup-0.24.0.exe"><img src="https://img.shields.io/badge/Download%20for%20Windows-MiniWin%200.24.0-2ea44f?style=for-the-badge" alt="Download MiniWin 0.24.0 for Windows" height="40"></a>
 
 <sub>Free · Windows 10 and 11 · under 1 MB · click the green button, then open the downloaded file</sub>
 
@@ -55,7 +55,7 @@ Your windows split the desktop automatically: no overlap, same gaps everywhere, 
 
 ## Install
 
-1. Click the green **Download** button at the top of this page, or [download `MiniWin-Setup-0.23.0.exe` here](https://github.com/ElChefZ/MiniWin/releases/download/v0.23.0/MiniWin-Setup-0.23.0.exe).
+1. Click the green **Download** button at the top of this page, or [download `MiniWin-Setup-0.24.0.exe` here](https://github.com/ElChefZ/MiniWin/releases/download/v0.24.0/MiniWin-Setup-0.24.0.exe).
 2. Run it and pick your language. You can add a **desktop shortcut** and turn on **Start with Windows**.
    Two optional, unticked boxes can also install my other free apps, [CleanPano](https://github.com/CleanPano/CleanPano) and [CleanWinVista](https://github.com/CleanPano/CleanWinVista): the latest installer is downloaded from their GitHub releases and opens afterwards.
 3. MiniWin opens at the end. Next time, start it from the Start menu or the desktop shortcut.
@@ -129,9 +129,7 @@ More in [docs/KNOWN-ISSUES.md](docs/KNOWN-ISSUES.md).
 
 ## Build from source
 
-You'll need the .NET SDK (`winget install Microsoft.DotNet.SDK.8`). Then double-click **`build.bat`**: it builds `dist\MiniWin.exe` (targeting .NET Framework 4.8) and writes its SHA-256 to `dist\MiniWin.exe.sha256`.
-
-The installer is built with [NSIS](https://nsis.sourceforge.io): `makensis -DVERSION=0.23.0 installer/MiniWin.nsi` → `dist\MiniWin-Setup-0.23.0.exe`.
+You'll need the .NET SDK (`winget install Microsoft.DotNet.SDK.8`) and [NSIS](https://nsis.sourceforge.io) (`winget install NSIS.NSIS`). Then double-click **`build.bat`** (or run it from any folder): it reads the version from `MiniWin.csproj`, builds `dist\MiniWin.exe` (targeting .NET Framework 4.8) and the installer `dist\MiniWin-Setup-<version>.exe`, and writes their SHA-256 next to them.
 
 ```powershell
 dotnet build MiniWin.csproj -c Release -o dist

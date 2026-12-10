@@ -1,4 +1,4 @@
-; MiniWin - per-user installer (no admin). Build: makensis -DVERSION=0.23.0 installer/MiniWin.nsi
+; MiniWin - per-user installer (no admin). Built by build.bat (makensis -DVERSION=<version from MiniWin.csproj>).
 ; /S = silent (used by the app's one-click update): keeps the previous choices and opens MiniWin at the end
 Unicode true
 !ifndef VERSION

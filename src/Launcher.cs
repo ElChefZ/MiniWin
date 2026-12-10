@@ -624,10 +624,11 @@ public sealed class Launcher : Layered
         object? shell = Activator.CreateInstance(t);
         if (shell == null) return list;
         const BindingFlags Call = BindingFlags.InvokeMethod, Get = BindingFlags.GetProperty;
+        object? folder = null, items = null;
         try
         {
-            object? folder = t.InvokeMember("NameSpace", Call, null, shell, new object[] { "shell:AppsFolder" });
-            object? items = folder?.GetType().InvokeMember("Items", Call, null, folder, null);
+            folder = t.InvokeMember("NameSpace", Call, null, shell, new object[] { "shell:AppsFolder" });
+            items = folder?.GetType().InvokeMember("Items", Call, null, folder, null);
             if (items == null) return list;
             int n = Convert.ToInt32(items.GetType().InvokeMember("Count", Get, null, items, null));
             for (int i = 0; i < n; i++)
@@ -640,7 +641,7 @@ public sealed class Launcher : Layered
                 Marshal.ReleaseComObject(it);
             }
         }
-        finally { Marshal.ReleaseComObject(shell); }
+        finally { Com.Free(items, folder, shell); }
         return list;
     }
 

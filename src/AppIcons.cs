@@ -117,17 +117,23 @@ public static class Pins
             {
                 var t = Type.GetTypeFromProgID("WScript.Shell");
                 object? sh = t == null ? null : Activator.CreateInstance(t);
-                foreach (string f in Directory.GetFiles(dir, "*.lnk"))
+                try
                 {
-                    string exe = "";
-                    try
+                    foreach (string f in Directory.GetFiles(dir, "*.lnk"))
                     {
-                        object? lnk = sh?.GetType().InvokeMember("CreateShortcut", Call, null, sh, new object[] { f });
-                        exe = lnk?.GetType().InvokeMember("TargetPath", Get, null, lnk, null) as string ?? "";
+                        string exe = "";
+                        object? lnk = null;
+                        try
+                        {
+                            lnk = sh?.GetType().InvokeMember("CreateShortcut", Call, null, sh, new object[] { f });
+                            exe = lnk?.GetType().InvokeMember("TargetPath", Get, null, lnk, null) as string ?? "";
+                        }
+                        catch { }
+                        finally { Com.Free(lnk); }
+                        bar.Add((Path.GetFileNameWithoutExtension(f), f, exe));
                     }
-                    catch { }
-                    bar.Add((Path.GetFileNameWithoutExtension(f), f, exe));
                 }
+                finally { Com.Free(sh); }
             }
             bool Is(string a, string b) => a.Length > 0 && a.Equals(b, StringComparison.OrdinalIgnoreCase);
 
@@ -344,14 +350,15 @@ public static class AppMatch
     {
         if (pinExe.TryGetValue(p.Target, out var known)) return known;
         string exe = "";
+        object? sh = null, lnk = null, folder = null, item = null;
         try
         {
             if (p.IsLink && p.Target.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) exe = p.Target;
             else if (p.IsLink)
             {
                 var t = Type.GetTypeFromProgID("WScript.Shell");
-                object? sh = t == null ? null : Activator.CreateInstance(t);
-                object? lnk = sh?.GetType().InvokeMember("CreateShortcut", Call, null, sh, new object[] { p.Target });
+                sh = t == null ? null : Activator.CreateInstance(t);
+                lnk = sh?.GetType().InvokeMember("CreateShortcut", Call, null, sh, new object[] { p.Target });
                 exe = lnk?.GetType().InvokeMember("TargetPath", Get, null, lnk, null) as string ?? "";
             }
             else if (p.Target.Equals("Microsoft.Windows.Explorer", StringComparison.OrdinalIgnoreCase))
@@ -359,13 +366,14 @@ public static class AppMatch
             else
             {
                 var t = Type.GetTypeFromProgID("Shell.Application");
-                object? sh = t == null ? null : Activator.CreateInstance(t);
-                object? folder = sh?.GetType().InvokeMember("NameSpace", Call, null, sh, new object[] { "shell:AppsFolder" });
-                object? item = folder?.GetType().InvokeMember("ParseName", Call, null, folder, new object[] { p.Target });
+                sh = t == null ? null : Activator.CreateInstance(t);
+                folder = sh?.GetType().InvokeMember("NameSpace", Call, null, sh, new object[] { "shell:AppsFolder" });
+                item = folder?.GetType().InvokeMember("ParseName", Call, null, folder, new object[] { p.Target });
                 exe = item?.GetType().InvokeMember("ExtendedProperty", Call, null, item, new object[] { "System.Link.TargetParsingPath" }) as string ?? "";
             }
         }
         catch (Exception e) { Log.Write("pin " + p.Name + ": " + e.Message); }
+        finally { Com.Free(item, folder, lnk, sh); }
         if (!exe.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) exe = "";
         return pinExe[p.Target] = exe;
     }

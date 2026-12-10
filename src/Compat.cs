@@ -27,3 +27,14 @@ public static class Compat
     [System.Runtime.InteropServices.DllImport("kernel32.dll")] static extern ulong GetTickCount64();
     public static long Tick => (long)GetTickCount64();
 }
+
+/// <summary>Releases the COM objects of late-bound shell calls (Shell.Application, WScript.Shell), so a scan leaks nothing.</summary>
+public static class Com
+{
+    public static void Free(params object?[] objs)
+    {
+        foreach (var o in objs)
+            if (o != null && System.Runtime.InteropServices.Marshal.IsComObject(o))
+                try { System.Runtime.InteropServices.Marshal.ReleaseComObject(o); } catch { }
+    }
+}

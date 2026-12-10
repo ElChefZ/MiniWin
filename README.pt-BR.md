@@ -4,7 +4,7 @@
 
 [English](README.md) · **Português (Brasil)**
 
-<a href="https://github.com/ElChefZ/MiniWin/releases/download/v0.23.0/MiniWin-Setup-0.23.0.exe"><img src="https://img.shields.io/badge/Baixar%20para%20Windows-MiniWin%200.23.0-2ea44f?style=for-the-badge" alt="Baixar o MiniWin 0.23.0 para Windows" height="40"></a>
+<a href="https://github.com/ElChefZ/MiniWin/releases/download/v0.24.0/MiniWin-Setup-0.24.0.exe"><img src="https://img.shields.io/badge/Baixar%20para%20Windows-MiniWin%200.24.0-2ea44f?style=for-the-badge" alt="Baixar o MiniWin 0.24.0 para Windows" height="40"></a>
 
 <sub>Grátis · Windows 10 e 11 · menos de 1 MB · clique no botão verde e abra o arquivo baixado</sub>
 
@@ -19,7 +19,7 @@ C# puro com Win32 (.NET Framework 4.8, sem dependências). Fica no ícone da ban
 
 ## Como rodar
 
-Clique no botão verde **Baixar** no topo da página (ou [baixe o `MiniWin-Setup-0.23.0.exe` aqui](https://github.com/ElChefZ/MiniWin/releases/download/v0.23.0/MiniWin-Setup-0.23.0.exe)) e instale (sem admin; cria atalho no Menu Iniciar e, se quiser, na área de trabalho e iniciar com o Windows). Desinstale em *Configurações → Apps*. Prefere sem instalar? Baixe o `MiniWin.exe` portátil na mesma release. Não precisa instalar nada: ele usa o .NET Framework 4.8, que já vem no Windows 10/11.
+Clique no botão verde **Baixar** no topo da página (ou [baixe o `MiniWin-Setup-0.24.0.exe` aqui](https://github.com/ElChefZ/MiniWin/releases/download/v0.24.0/MiniWin-Setup-0.24.0.exe)) e instale (sem admin; cria atalho no Menu Iniciar e, se quiser, na área de trabalho e iniciar com o Windows). Desinstale em *Configurações → Apps*. Prefere sem instalar? Baixe o `MiniWin.exe` portátil na mesma release. Não precisa instalar nada: ele usa o .NET Framework 4.8, que já vem no Windows 10/11.
 
 Menu da bandeja: layout, pausar, atalhos, config, iniciar com o Windows, sair.
 
@@ -27,7 +27,7 @@ Sair (ou pausar) sempre traz de volta todas as janelas escondidas em outros work
 
 Config: `%APPDATA%\MiniWin\config.json` (criado na primeira execução). Depois de editar, use **Recarregar config** no menu da bandeja.
 
-Para recompilar depois de mexer no código: instale o .NET SDK (`winget install Microsoft.DotNet.SDK.8`) e rode `build.bat`.
+Para recompilar depois de mexer no código: instale o .NET SDK (`winget install Microsoft.DotNet.SDK.8`) e o NSIS (`winget install NSIS.NSIS`) e dê dois cliques no `build.bat`: ele gera o `MiniWin.exe`, o instalador e os SHA-256 de uma vez.
 
 ## O que foi copiado do Omarchy
 

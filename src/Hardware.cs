@@ -195,7 +195,12 @@ public static class Hardware
                 pdh = -1;
                 if (PdhOpenQueryW(null, IntPtr.Zero, out pdhQuery) != 0) return;
                 if (PdhAddEnglishCounterW(pdhQuery, @"\GPU Engine(*)\Utilization Percentage", IntPtr.Zero, out pdhLoad) != 0) return;
-                PdhAddEnglishCounterW(pdhQuery, @"\GPU Adapter Memory(*)\Dedicated Usage", IntPtr.Zero, out pdhMem);
+                // VRAM is optional: without this counter only the GPU load is read
+                if (PdhAddEnglishCounterW(pdhQuery, @"\GPU Adapter Memory(*)\Dedicated Usage", IntPtr.Zero, out pdhMem) != 0)
+                {
+                    pdhMem = IntPtr.Zero;
+                    Log.Write("gpu: VRAM counter not available");
+                }
                 PdhCollectQueryData(pdhQuery); // the first reading only sets the starting point
                 pdh = 1;
                 return;

@@ -270,8 +270,12 @@ public static class Log
         {
             var p = Path.Combine(Config.Dir, "log.txt");
             var fi = new FileInfo(p);
-            if (fi.Exists && fi.Length > 1024 * 1024) File.Copy(p, Path.Combine(Config.Dir, "log.old.txt"), true); // keeps only the last 1 MB
-            if (fi.Exists && fi.Length > 1024 * 1024) File.Delete(p);
+            if (fi.Exists && fi.Length > 1024 * 1024)
+            {
+                // keeps only the last 1 MB; if the copy fails (log.old.txt locked), the log is cut anyway so it never keeps growing
+                try { File.Copy(p, Path.Combine(Config.Dir, "log.old.txt"), true); } catch { }
+                File.Delete(p);
+            }
             File.AppendAllText(p, $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} {s}\n");
         }
         catch { }

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.24.0 — 2026-12-10 — Security and stability
+
+- Installer: the optional download of CleanPano / CleanWinVista now requires the SHA-256 that GitHub publishes for the file. Without it, nothing is downloaded (the installer shows the usual "couldn't download" notice and MiniWin installs normally). Only files named exactly `<App>-Setup[-<version>].exe` are accepted.
+- The app list scan (launcher and pinned apps) now releases every Windows shell object it uses, so MiniWin no longer slowly accumulates memory while running for days.
+- The graphics card memory reading handles PCs without that Windows counter (shows only the GPU load).
+- The log file is always kept under 1 MB, even when the old log can't be copied.
+
 ## 0.23.0 — 2026-12-07 — Control panel
 
 - **Launcher (`Win + Space`)**: a small box in the middle of the screen opens any app by typing its name, like Omarchy's app launcher. It lists the same apps as the Start menu (desktop programs and Store apps), puts the ones you open most first, and ignores accents. `Enter` opens, `↑` / `↓` choose, `Esc` or a click outside closes. If nothing matches, `Enter` runs what you typed as a command (like `Win + R`).
