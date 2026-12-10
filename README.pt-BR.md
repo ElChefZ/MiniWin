@@ -4,6 +4,10 @@
 
 [English](README.md) · **Português (Brasil)**
 
+<a href="https://github.com/ElChefZ/MiniWin/releases/download/v0.23.0/MiniWin-Setup-0.23.0.exe"><img src="https://img.shields.io/badge/%E2%AC%87%20Baixar%20para%20Windows-MiniWin%200.23.0-2ea44f?style=for-the-badge&logo=windows11&logoColor=white" alt="Baixar o MiniWin 0.23.0 para Windows" height="40"></a>
+
+<sub>Grátis · Windows 10 e 11 · menos de 1 MB · clique no botão verde e abra o arquivo baixado</sub>
+
 
 Gerenciador de janelas lado a lado (*tiling*) para Windows 10/11 que reproduz o comportamento das janelas do **Omarchy 4.5** (Hyprland) — as janelas dividem a área de trabalho de forma dinâmica, sem sobreposição.
 
@@ -15,7 +19,7 @@ C# puro com Win32 (.NET Framework 4.8, sem dependências). Fica no ícone da ban
 
 ## Como rodar
 
-Baixe o **`MiniWin-Setup-0.23.0.exe`** na [última release](../../releases/latest) e instale (sem admin; cria atalho no Menu Iniciar e, se quiser, na área de trabalho e iniciar com o Windows). Desinstale em *Configurações → Apps*. Prefere sem instalar? Baixe o `MiniWin.exe` portátil na mesma release. Não precisa instalar nada: ele usa o .NET Framework 4.8, que já vem no Windows 10/11.
+Clique no botão verde **Baixar** no topo da página (ou [baixe o `MiniWin-Setup-0.23.0.exe` aqui](https://github.com/ElChefZ/MiniWin/releases/download/v0.23.0/MiniWin-Setup-0.23.0.exe)) e instale (sem admin; cria atalho no Menu Iniciar e, se quiser, na área de trabalho e iniciar com o Windows). Desinstale em *Configurações → Apps*. Prefere sem instalar? Baixe o `MiniWin.exe` portátil na mesma release. Não precisa instalar nada: ele usa o .NET Framework 4.8, que já vem no Windows 10/11.
 
 Menu da bandeja: layout, pausar, atalhos, config, iniciar com o Windows, sair.
 
