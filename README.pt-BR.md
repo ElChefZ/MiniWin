@@ -4,7 +4,7 @@
 
 [English](README.md) · **Português (Brasil)**
 
-<a href="https://github.com/ElChefZ/MiniWin/releases/download/v0.23.0/MiniWin-Setup-0.23.0.exe"><img src="https://img.shields.io/badge/%E2%AC%87%20Baixar%20para%20Windows-MiniWin%200.23.0-2ea44f?style=for-the-badge&logo=windows11&logoColor=white" alt="Baixar o MiniWin 0.23.0 para Windows" height="40"></a>
+<a href="https://github.com/ElChefZ/MiniWin/releases/download/v0.23.0/MiniWin-Setup-0.23.0.exe"><img src="https://img.shields.io/badge/Baixar%20para%20Windows-MiniWin%200.23.0-2ea44f?style=for-the-badge" alt="Baixar o MiniWin 0.23.0 para Windows" height="40"></a>
 
 <sub>Grátis · Windows 10 e 11 · menos de 1 MB · clique no botão verde e abra o arquivo baixado</sub>
 
